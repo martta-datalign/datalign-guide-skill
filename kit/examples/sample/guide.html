@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sample guide</title>
+<link rel="stylesheet" href="../../v4.css">
+<link rel="stylesheet" href="theme.css">
+</head><body><main id="doc"></main>
+<script src="../../logo.js"></script>
+<script src="../../kit4.js"></script>
+<script src="content.js"></script>
+<script>
+  // Load every face before building (the build measures pages to decide where articles break), then wait for the images.
+  Promise.all(['400 16px "Work Sans"', '600 16px "Work Sans"', 'italic 400 16px "Work Sans"', '760 48px "Bricolage Grotesque"'].map((f) => document.fonts.load(f)))
+    .then(() => { K.build(GUIDE); return document.fonts.ready; })
+    .then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
+    .then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body></html>

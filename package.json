@@ -1,0 +1,30 @@
+{
+  "name": "datalign-guide-skill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Installs the Datalign guide skill for Claude Code, Codex and Cursor, with the renderer that turns approved copy into a guide PDF.",
+  "type": "module",
+  "bin": {
+    "datalign-guide-skill": "bin/install.mjs"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "kit/*.css",
+    "kit/*.js",
+    "kit/*.json",
+    "kit/fonts",
+    "kit/tools",
+    "kit/templates",
+    "kit/examples",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tests/regression.mjs",
+    "test:update": "node tests/regression.mjs --update"
+  }
+}

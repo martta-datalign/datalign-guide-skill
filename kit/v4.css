@@ -1,0 +1,254 @@
+/* Datalign guide system: v4, the merged skill's spec (skill/datalign-guide-merged/SKILL.md).
+   The spec is in PDF points on a 612 × 792 pt page; this sheet works in CSS px on an 816 × 1056 px page,
+   so every value is the spec's value × 4/3. Baseline-to-baseline gaps from the spec are turned into margins
+   with the fonts' own metrics (both fonts: ascent 0.93 em; descent 0.243 em Work Sans, 0.27 em Bricolage). */
+
+@font-face { font-family: "Work Sans"; src: url("fonts/WorkSans-static-400.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Work Sans"; src: url("fonts/WorkSans-static-600.ttf") format("truetype"); font-weight: 600 700; font-style: normal; }
+@font-face { font-family: "Work Sans"; src: url("fonts/WorkSans-static-400i.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+/* Bricolage cut at the 54 pt optical size, the size of chapter titles and short questions; the 96 pt cut is
+   tighter and harsher than any size this guide sets */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/Bricolage-static-760-opsz54.ttf") format("truetype"); font-weight: 760; font-style: normal; }
+
+:root {
+  /* the theme: a palette file from kit/palettes/ overrides these (defaults: Midnight Bloom) */
+  --accent: #7B2CBF; --light: #FFC2E0; --dark: #0A0A1F; --cover-bg: #0A0A1F;
+  /* reading colours: the same in every theme */
+  --text: #000000; --gray: #595959; --paper: #FFFFFF; --rule: #D9D9D9;
+  --opener-bg: var(--light);
+  /* rails: 52 pt and 560 pt; prose measure 428 pt; list text at 132 pt */
+  --l: 69.333px; --w: 677.333px; --measure: 570.667px; --hang: 106.667px; --gut: 26.667px;
+  --display: "Bricolage Grotesque", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #9a95a8; }
+body { font-family: "Work Sans", sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; }
+@page { size: 8.5in 11in; margin: 0; }
+@media print { html, body { background: none; } .page { margin: 0 !important; } }
+a { color: inherit; text-decoration: none; }
+sup { font-size: .62em; line-height: 0; vertical-align: .55em; margin-left: 1px; }
+
+.page { width: 816px; height: 1056px; position: relative; overflow: hidden; background: var(--paper); margin: 24px auto; break-after: page; }
+.page:last-child { break-after: auto; }
+
+/* ---- type roles (pt × 4/3) ---- */
+.r-cover   { font-family: var(--display); font-weight: 760; font-size: 80px; line-height: 77.333px; letter-spacing: -.015em; }   /* 60 / 58 */
+.r-display { font-family: var(--display); font-weight: 760; font-size: 72px; line-height: 74.667px; letter-spacing: -.015em; }   /* 54 / 56 */
+/* a quotation, or a question longer than six words: Bricolage 760 turns a sentence into a black block */
+.r-quote   { font-weight: 600; font-size: 64px; line-height: 64px; letter-spacing: -.03em; }                                 /* 48 / 48 */
+.r-head    { font-weight: 600; font-size: 48px; line-height: 54.667px; letter-spacing: -.01em; }                                  /* 36 / 41 */
+/* numbers: a hero figure (the answer, and anything it is compared with) in Bricolage; supporting figures and the
+   lines of a sum in Work Sans Semibold; labels and captions at 12 / 16 */
+.r-figure  { font-family: var(--display); font-weight: 760; font-size: 64px; line-height: 69.333px; letter-spacing: -.015em; font-variant-numeric: lining-nums tabular-nums; }   /* 48 / 52 */
+.r-figure-s { font-weight: 600; font-size: 26.667px; line-height: 32px; font-variant-numeric: lining-nums tabular-nums; }                                                        /* 20 / 24 */
+.r-small   { font-weight: 400; font-size: 16px; line-height: 21.333px; }                                                                                                          /* 12 / 16 */
+.r-label   { font-weight: 600; font-size: 16px; line-height: 21.333px; }                                                       /* 12 / 16 */
+.r-body    { font-weight: 400; font-size: 18.667px; line-height: 29.333px; }                                                   /* 14 / 22 */
+.r-note    { font-weight: 400; font-size: 13.333px; line-height: 20px; color: var(--gray); }                                   /* 10 / 15 */
+p, li, td { text-wrap: pretty; }
+.r-head, .r-display, .r-cover { text-wrap: balance; }
+
+/* ---- running head and folio ---- */
+.rh { position: absolute; top: 44px; left: var(--l); width: var(--w); display: flex; justify-content: space-between; align-items: center; }
+.rh .logo { display: block; height: 16px; color: var(--text); }
+.rh .logo svg { height: 16px; width: auto; display: block; }
+.rh .ch { font-size: 13.333px; line-height: 20px; color: var(--gray); }
+.ft { position: absolute; right: calc(816px - var(--l) - var(--w)); bottom: 44px; font-size: 13.333px; line-height: 20px; color: var(--gray); font-variant-numeric: tabular-nums; }
+.folio-top { position: absolute; top: 44px; right: calc(816px - var(--l) - var(--w)); font-size: 13.333px; line-height: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ---- the reading page ---- */
+.body { position: absolute; top: 112px; left: var(--l); width: var(--w); bottom: 96px; display: flex; flex-direction: column; }
+.measure { width: var(--measure); }
+/* headline → lead: 42 pt between baselines = 56px; minus the headline's 10.85px below its baseline and the lead's 21.08px above */
+.lead { margin-top: 24.07px; }
+.body p.r-body + p.r-body, .text p + p { margin-top: 10.667px; }  /* 8 pt between paragraphs */
+.text { margin-top: 37.5px; }       /* 48 pt after a note, or after an exhibit, back to the reading column */
+.takeaway { margin-top: 10.667px; }
+.blocks > * + * { margin-top: 37.5px; }
+.sources { margin-top: auto; padding-top: 32px; }
+.sources li { list-style: none; display: flex; gap: 6px; }
+.sources li + li { margin-top: 2px; }
+.sources a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+/* ---- exhibits: no numbers; a caption only when it adds a unit, period, base or benchmark ---- */
+.ex { margin-top: 39.6px; }          /* 48 pt from the lead's last baseline to the exhibit's first; kit4 also holds it at 320 pt from the top */
+.ex .cap { margin-bottom: 21.3px; }  /* caption → first heading: 32 pt between baselines */
+.ex-note { margin-top: 19.8px; width: var(--measure); }   /* last data baseline → note: 32 pt */
+.tb + .ex-note, .rows + .ex-note { margin-top: 1px; }      /* tables already end with 16 pt of row space */
+.blk + .blk { margin-top: 37.5px; }
+
+/* key figures: the answer in the theme accent */
+.figs { display: grid; column-gap: var(--gut); }
+.fig .val { color: var(--text); }
+.fig .val.answer { color: var(--accent); }
+.fig .lab { margin-bottom: 6px; }
+.fig .txt { margin-top: 6px; }
+.fig .txt.answer-cap { font-weight: 600; }
+
+/* the sum written out */
+.ledger { width: var(--measure); }
+.ledger .r { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 10px 0; }
+.ledger .r .v { font-weight: 600; font-size: 26.667px; line-height: 32px; font-variant-numeric: tabular-nums; white-space: nowrap; }   /* lines of a sum: 20 / 24 Semibold */
+.ledger .r.sub .k { color: var(--text); }
+.ledger .r.total, .ledger .r.answer { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 24px; }   /* a light rule closes the sum */
+.ledger .r.answer .k, .ledger .r.total .k { font-weight: 600; }
+.ledger .r.answer .v { font-family: var(--display); font-weight: 760; font-size: 64px; line-height: 69.333px; letter-spacing: -.015em; }
+.ledger .r.answer.accent .v { color: var(--accent); }
+.ledger .r .k small { display: block; font-size: 13.333px; color: var(--gray); }
+
+/* tables: 18 pt cell leading, 16 pt after each row with the divider in its middle, 36 pt heading → first row */
+table.tb { width: 100%; border-collapse: collapse; }
+.tb.fixed { table-layout: fixed; }
+/* cells are 12 / 18 pt: smaller than the 14 pt body, so a table reads as reference, with air between its lines */
+.tb th { text-align: left; vertical-align: bottom; padding: 0 21.333px 13.75px 0; font-weight: 600; font-size: 16px; line-height: 21.333px; border-bottom: 1px solid var(--text); }
+.tb td { vertical-align: top; padding: 10.667px 21.333px 10.667px 0; border-top: 1px solid var(--rule); font-size: 16px; line-height: 24px; }
+.tb thead + tbody tr:first-child td { border-top: 0; }
+.tb:not(:has(thead)) tbody tr:first-child td { border-top: 1px solid var(--text); }   /* no heading row: the table still starts on a firm line */
+.tb th:last-child, .tb td:last-child { padding-right: 0; }
+.tb .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tb .rowh { font-weight: 600; }
+.tb tr.total td { border-top: 1px solid var(--text); font-weight: 600; }
+.tb .dim { display: block; font-weight: 400; color: var(--gray); font-size: 13.333px; line-height: 20px; }
+.tb .em { font-weight: 600; color: var(--accent); }
+.tb td .entry + .entry { margin-top: 10.667px; }   /* 8 pt between distinct entries in one cell */
+.rows .hd th { text-align: right; }
+
+/* lists: markers on the left rail, text at 132 pt */
+.lst, .steps { list-style: none; }
+.steps li { display: grid; grid-template-columns: var(--hang) var(--measure); }   /* numbers on the rail, text at 132 pt */
+.lst li { display: grid; grid-template-columns: 24px var(--measure); }             /* a dash is not a label: it hangs one em, so it stays with its line */
+.lst li + li, .steps li + li { margin-top: 10.667px; }
+.steps .h { font-weight: 600; }
+.lst-intro { margin-bottom: 10.667px; }
+.quote p { font-weight: 600; font-size: 64px; line-height: 64px; letter-spacing: -.03em; color: var(--text); width: var(--measure); } /* quotes are Work Sans Semibold 48 / 48, like .r-quote */
+.quote .k { margin-bottom: 8px; }
+
+/* ---- cover ---- */
+.cover { background: var(--cover-bg); color: #fff; }
+.cover .logo { position: absolute; top: 44px; left: var(--l); height: 20px; color: #fff; }
+.cover .logo svg { height: 20px; width: auto; display: block; }
+.cv { position: absolute; top: 160px; left: var(--l); width: var(--measure); z-index: 2; }
+.cv .series { color: #fff; margin-bottom: 18px; }
+.cv .lead { margin-top: 24.07px; color: #fff; }
+.cv-art { position: absolute; left: 0; bottom: 0; width: 816px; display: block; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px); mask-image: linear-gradient(to bottom, transparent 0, #000 64px); }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 4px; font-weight: 600; font-size: 18.667px; }  /* at least 36 pt tall */
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-light { background: var(--light); color: var(--text); }
+.cv .btn { margin-top: 32px; }
+
+/* ---- contents ---- */
+.toc { margin-top: 48px; width: var(--w); }
+/* no rules between chapters: space and the semibold names already group each entry */
+.toc-r { display: grid; grid-template-columns: var(--measure) 1fr; }
+.toc-r + .toc-r { margin-top: 32px; }
+.toc-r .nm { font-weight: 600; font-size: 18.667px; line-height: 29.333px; }
+.toc-r .sm { color: var(--text); }
+.toc-r .pg { text-align: right; font-size: 13.333px; line-height: 29.333px; color: var(--gray); font-variant-numeric: tabular-nums; }   /* on the chapter name's line */
+
+/* ---- chapter opener: a light field above one bottom-bleed illustration (612 × 350 pt) ---- */
+.op4 { background: var(--opener-bg); }
+.op4 .logo { position: absolute; top: 44px; left: var(--l); height: 16px; color: var(--text); }
+.op4 .logo svg { height: 16px; width: auto; display: block; }
+.op4 .tx { position: absolute; top: 132px; left: var(--l); width: var(--w); }
+.op4 .k { margin-bottom: 12px; }
+.op4 .k, .op4 .ic .h { color: var(--opener-label, var(--accent)); }   /* the theme colour marks the two labels; title, lead and topics stay black */
+.op4 .lead { width: var(--measure); }
+.op4 .ic { margin-top: 32px; }
+.op4 .ic .h { margin-bottom: 10px; }
+.op4 .ic .g { display: grid; grid-template-columns: 325.333px 325.333px; column-gap: var(--gut); row-gap: 6px; }
+.op4 .ic .g a { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; font-size: 16px; line-height: 21.333px; }
+.op4 .ic .g a span { font-weight: 400; color: var(--gray); font-size: 13.333px; font-variant-numeric: tabular-nums; }
+.op4 .band { position: absolute; left: 0; bottom: 0; width: 816px; height: 466.667px; overflow: hidden; }
+.op4 .band img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.op4 .band.fade img { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 40px); mask-image: linear-gradient(to bottom, transparent 0, #000 40px); }   /* art briefed with a flat field-coloured top: the sky melts into the field (a generated sky never matches it exactly, and a hard edge reads as a seam); art with a detailed top keeps its edge */
+
+/* ---- question or statement page ---- */
+.qp .q { position: absolute; left: var(--l); width: var(--w); top: 380px; }   /* the same height on every question page, a little below the middle */
+.qp .by { margin-top: 28px; color: var(--gray); }
+
+/* ---- disclosures and back cover ---- */
+.discl { background: var(--dark); color: #fff; }
+.discl .body { top: 112px; }
+.discl .r-head { color: #fff; margin-bottom: 24px; }
+.discl p { color: #fff; font-size: 13.333px; line-height: 20px; margin-bottom: 10.667px; width: var(--w); }
+.back { background: var(--accent); color: #fff; }
+.back .logo { position: absolute; top: 44px; left: var(--l); height: 20px; color: #fff; }
+.back .logo svg { height: 20px; width: auto; display: block; }
+.back .site { position: absolute; top: 44px; right: calc(816px - var(--l) - var(--w)); color: #fff; font-size: 13.333px; line-height: 20px; }
+.bk { position: absolute; top: 300px; left: var(--l); width: var(--w); }
+.bk .r-display { color: #fff; width: var(--measure); }
+.bk .r-body { color: #fff; width: var(--measure); }
+.bk .text1 { margin-top: 24.07px; }
+.bk .lines { margin-top: 24px; }
+.bk .btn { margin-top: 32px; }
+.bk-ci { position: absolute; left: var(--l); bottom: 416px; color: #fff; font-size: 13.333px; line-height: 20px; }
+.bk-cols { position: absolute; left: var(--l); width: var(--w); bottom: 140px; display: grid; grid-template-columns: repeat(3, 208px); column-gap: var(--gut); row-gap: 20px; color: #fff; font-size: 13.333px; line-height: 20px; }
+.bk-cols .semi { font-weight: 600; }
+.bk-cols .ci { grid-column: 1 / -1; margin-bottom: 16px; }   /* the intro sits 36px above the columns it introduces (with the row gap), however short they are */
+.bk-foot { position: absolute; left: var(--l); width: var(--w); bottom: 44px; color: #fff; font-size: 13.333px; line-height: 20px; }
+.semi { font-weight: 600; }
+.blocks .text { margin-top: 0; }
+.blocks .text + * , .blocks > .ex { margin-top: 37.5px; }
+.cont > .blocks:first-child { margin-top: 0 !important; }
+.cont > :first-child { margin-top: 0 !important; }
+.discl .ft { color: rgba(255,255,255,.72); }
+.body > p.r-body + .blocks { margin-top: 10.667px !important; }   /* the content's paragraphs keep paragraph spacing when no exhibit sits between them */
+.ex + p.takeaway, .ex + p.r-body { margin-top: 37.5px; }   /* 48 pt after an exhibit before the text resumes */
+
+/* ---- v4.1: blocks for articles that run in the content's own order ---- */
+.u-list, .u-steps, .u-questions { margin-top: 10.667px; }          /* a list continues the paragraph before it */
+.u-list + p.r-body, .u-steps + p.r-body, .u-questions + p.r-body { margin-top: 10.667px; }
+.u-sub { margin-top: 32px; }                                       /* 24 pt above a subhead */
+.sub { font-weight: 600; }
+.u-sub + p.r-body { margin-top: 2.667px; }
+.u-checklist, .u-figs, .u-table { margin-top: 37.5px; }             /* 48 pt: a change of task */
+.ex + .u-checklist, .ex + .u-sub { margin-top: 37.5px; }
+.ck-h { margin-bottom: 10.667px; }
+.ck ul { list-style: none; }
+.ck li { display: grid; grid-template-columns: 33.333px var(--measure); }   /* box hangs; text at the 25 pt mark */
+.ck li + li { margin-top: 10.667px; }
+.box { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--text); border-radius: 2px; margin-top: 7px; }
+.qs { list-style: none; }
+.qs li { display: grid; grid-template-columns: 24px var(--measure); }
+.qs li + li { margin-top: 10.667px; }
+.qs .opts { display: flex; gap: 24px; margin-top: 4px; }
+.qs .opt { display: inline-flex; gap: 8px; align-items: flex-start; }
+.qs .opt .box { margin-top: 7px; }
+.ex .fig-no { color: var(--gray); font-weight: 400; margin-bottom: 2px; }
+.tb tr.over th { border-bottom: 1px solid var(--rule); font-weight: 600; text-align: left; }
+.tb tr.over th:first-child { border-bottom: 0; }
+.chart svg { display: block; overflow: visible; }
+.chart .ax { font: 400 13.333px/1 "Work Sans", sans-serif; fill: var(--gray); }
+.chart .axl { font: 400 13.333px/1 "Work Sans", sans-serif; fill: var(--gray); }
+.chart .endv { font: 600 18.667px/1 "Work Sans", sans-serif; fill: var(--text); }
+.chart .endv.answer { fill: var(--accent); }
+.chart .endl { font: 400 13.333px/1 "Work Sans", sans-serif; fill: var(--text); }
+.chart-aside { margin-top: 8px; color: var(--gray); }
+.cv-art.hard { -webkit-mask-image: none; mask-image: none; }      /* a daylight picture on a dark cover keeps a clean edge */
+.cols3 { display: grid; grid-template-columns: repeat(3, 208px); column-gap: var(--gut); }
+.col-k { color: var(--gray); font-weight: 400; }
+.col-t { font-weight: 600; font-size: 18.667px; line-height: 24px; padding: 2px 0 13.75px; border-bottom: 1px solid var(--text); margin-bottom: 16px; }
+.ci + .ci { margin-top: 16px; }
+.ci-h { font-weight: 600; font-size: 16px; line-height: 24px; }
+.ci-b { font-size: 16px; line-height: 24px; padding-left: 16px; text-indent: -16px; margin-top: 4px; }
+.ci-b::before { content: "\2013\00a0\00a0"; }
+.u-cont { margin-top: 10.667px !important; }                     /* the next item of a list that runs on between items */
+.u-callout { margin-top: 37.5px; }
+.u-callout + p.r-body { margin-top: 37.5px; }
+.callout { font-weight: 600; font-size: 26.667px; line-height: 32px; letter-spacing: -.01em; }   /* 20 / 24: a set-off definition */
+/* figures in a row share one baseline: label, figure and caption each sit on a row shared across the figures.
+   Labels align to the bottom (a two-line label grows upward), captions to the top */
+.figs { grid-template-rows: auto auto auto; }
+.figs .fig { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.figs .fig .lab { grid-row: 1; align-self: end; }
+.figs .fig .val { grid-row: 2; }
+.figs .fig .txt { grid-row: 3; align-self: start; }
+.cover.photo { background: var(--page); color: var(--text); }
+.cover.photo .cv-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.cover.photo .logo, .cover.photo .cv .series, .cover.photo .cv .lead { color: var(--text); }
+.cover.photo .logo, .cover.photo .cv { z-index: 2; }
+.cover.photo.light, .cover.photo.light .logo, .cover.photo.light .cv .series, .cover.photo.light .cv .lead { color: #fff; }   /* white ink on a deep sky */
+/* experiment (2026-12-02): an article that runs on below the previous one on the same page */
+.r-head.run-on { margin-top: 72px; }                                 /* 54 pt: more than the 48 pt between blocks, so a new article reads as one */
+.sources.inline { margin-top: 32px; padding-top: 0; }              /* sources stay under their own article */

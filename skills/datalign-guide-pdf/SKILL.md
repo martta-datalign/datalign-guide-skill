@@ -1,0 +1,257 @@
+---
+name: datalign-guide-pdf
+description: "Turn the approved text of a Datalign guide into a PDF in the Datalign publication style: High Net Worth, retirement, city guides and any future guide. Use when someone from communications hands over guide copy, asks for a new guide or a new edition, a page or exhibit in a guide, a theme change, illustrations for a guide, or a consistency review of a guide PDF. Triggers on: Datalign guide, financial guide, publication, PDF guide, city guide, high net worth guide, retirement guide, chapter opener, cover, exhibit, theme, palette."
+---
+
+# Datalign guide PDF
+
+The communications team writes the words and gets them approved; this skill designs the PDF around them. Never write, rewrite, shorten, reorder or "improve" their copy. Compliance has approved the text before it reaches you, and any change sends the guide back to review.
+
+Every guide is US Letter. Sizes and positions below are in PDF points (612 × 792 pt page). The rendering kit works in CSS pixels on an 816 × 1056 px page: 1 pt = 4/3 px.
+
+**The kit** lives in `~/.datalign-guide` (installed with `npx github:martta-datalign/datalign-guide-skill`). Its commands, the loop from content file to PDF, and the content file's format are in `references/kit.md`: read it before the first guide. If a command fails, run `node ~/.datalign-guide/tools/doctor.mjs`; if that shows a ✗ it can't fix, ask the user to run the install command again.
+
+## Process: walk it every time, in order
+
+1. **Read the content end to end.** List every heading, number, example and source note before deciding anything. The page plan comes from what the content says; planning early makes you invent.
+2. **Confirm the theme.** Use the theme the user named. Otherwise ask "Which Datalign theme should this guide use?", show four or five themes from `references/theme-palettes.md` and link the full list.
+3. **Images: judge the kind of guide yourself, from the content** (design decision, December 2026). Never ask the user whether it is a city guide, and never ask whether they want photographs or illustrations: the kind of guide decides, and you decide the kind.
+   ```
+   Does the guide's title or cover name a city or metro area ("Atlanta", "Chicago"),
+   and do its chapters cover living there (housing, getting around, local taxes)?
+   ├── Yes: a city guide → real photographs, provided by the user.
+   │     Ask only for the photos: "Please send the photographs for the cover and each chapter opener,
+   │     and tell me where each one comes from."
+   │     Never generate a city: a generated skyline is a plausible fake that residents spot at once.
+   │     Never search the web for photos yourself: you cannot know their licence.
+   └── No: a topic guide (retirement, high net worth, pensions, financial wellness), including one
+         that only mentions a city in an example → generated illustrations.
+         Figma MCP connected → generate them yourself (Images, "Generating in Figma").
+         Not connected, but you have an image generation tool of your own → use it with the same prompt.
+         Neither → give the user one ready-to-paste ChatGPT prompt per image and ask for the results back.
+   ```
+   State your judgement in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"), so a wrong call is easy to spot. Then follow "Images".
+4. **Sort the content** into page types (Sorting the content).
+5. **Fill no gap with your own words.** When a slot has no copy (a chapter title or lead, the cover lead, a button label, a caption), propose wording, list it in the hand-off as "Proposed, needs approval", and mark it in the content file with `// PROPOSED: <why>`. Never ship a proposed line as if it were approved.
+6. **Plan the pages**: one reading task per page (Pages), each exhibit from the ladder (Exhibits).
+7. **Set every page** with Type, Grid, Spacing and Colour. These values are fixed: never change a size or a gap to make one page fit.
+8. **Render and fit.** When an article overflows, walk this in order and stop at the first step that fits:
+   1. Headline is a question, and the answer then fits one page → the question gets its own page; the next page answers it without repeating the headline.
+   2. Any other headline → the article continues overleaf: the exhibit on the first page and what follows it overleaf, or the exhibit itself overleaf.
+   3. Still too long → the article flows: it keeps its headline on its first page (no question page, which only earns its place when the answer fits facing it) and runs on at a paragraph or exhibit boundary. A paragraph never breaks across pages.
+   4. A table taller than a whole page → it breaks between rows; every piece repeats the heading row, and the note ends the last piece. A table that fits a page moves whole instead. A framework set in columns breaks the same way, between items, repeating the column heads.
+   5. A list runs on overleaf between items, never inside one, and keeps at least two items on each side of the break. A "Take action" list of four items or fewer never breaks: it moves whole.
+   6. A subhead, and a paragraph that ends with a colon ("we present these two questions:"), never end a page: they move overleaf with what they introduce.
+
+   Never cut copy, shrink type or tighten spacing to avoid a split; the white space is the look. A short last page (one paragraph and the sources) is the cost of keeping every word.
+9. **Check the file**: every font embedded as TrueType, never Type 3 (variable fonts embed as Type 3 and print badly), and the file under 10 MB so it can be emailed: `render.mjs` checks both after every render (`check-pdf.mjs` checks any PDF). Then check that contents links and page numbers land on the right pages and the whole button rectangle is clickable.
+10. **Review the proof** at two scales (Review). Write down each finding and what you changed. Never claim the review without having looked at every page.
+11. **Hand off**: the PDF, the list of proposed lines, and where every image came from.
+
+## Sorting the content
+
+```
+For each section of the content:
+├── Legal, risk or regulatory notes          → disclosures (the page before the back cover)
+├── Contact details, offices, "get in touch"  → back cover
+├── A single quotation or a framing question  → question or statement page
+├── A list of questions to ask an advisor     → checklist page
+├── About the firm, awards, client surveys,
+│   how an advisor or Datalign helps          → the last chapter, "Working with …"
+└── Explains something to the reader          → an article page: one question, one page
+```
+
+Then group the article pages into chapters:
+- 3 or 4 chapters before "Working with …", each named for the question the reader has at that point.
+- 2 to 4 articles per chapter. A chapter with one article joins its neighbour: an opener for a single page costs a page and interrupts the reading.
+- Exception: a numbered set the source introduces under one heading ("Here are 10 practical measures to consider") stays one chapter, whatever its length, with the source's heading as the chapter name. Splitting it breaks the count the source promised the reader.
+- Keep the content's own headings. If one reads as generic, flag it in the hand-off; never rewrite it.
+- Every guide ends with the "Working with …" chapter, the disclosures and the back cover. The guide exists to lead the reader to that step.
+
+## Pages
+
+Read the page before and after each page you set. Give each page one reading task. Signal any change of example, population or time period before the reader compares numbers.
+
+- **Cover.** Guide title, short lead, one button, one picture. The title must read first at thumbnail size. A topic guide's dark cover uses the theme's darkest stop with white type and the white logo, and its illustration below; the cover is the only dark page at the first level. A city guide's cover is a full-bleed photograph with the title block in its clean sky (Images, "City guide cover").
+- **Contents.** Chapter name and its summary on the left rail; the page range right-aligned on the chapter name's baseline. The chapter name is the link. Page numbers come from the final page sequence, never typed: pages move when articles split.
+- **Chapter opener.** Part label, title, short lead and the linked topic list together on a light field (white, a light neutral or a pale tint of the theme) above one picture (an illustration; a photograph in a city guide) that runs edge to edge across the bottom, 612 pt wide and about 44% of the page. Title, lead and topic names in black; the Part label and "In this chapter" in the theme colour, so the two labels mark the chapter's place in the guide while the words people read stay black. Use the palette tool's `op-label` (the accent walked darker along the theme's own gradient until 4.8:1 on the opener field), never the paper accent, which falls under 4.5:1 on a pale tint. The folio sits upper right because the image reaches the bottom edge. Never a dark opener: a dark cover and light openers keep the two levels apart.
+- **Question or statement page.** A pause before a real shift or a worked answer, used only when the next page answers it. On white, one black question or verified quotation from the left rail, starting at the same height on every such page (285 pt from the top, a little below the middle), with the attribution in gray and the folio. Only for 20 words or fewer: at 48 pt a longer text runs off the page. A longer set-off definition or quotation stays in its article as a callout (Work Sans Semibold 20 / 24, 48 pt above and below), right after the paragraph that introduces it.
+- **Article page.** Headline, lead, at most one exhibit, then the rest of the content's text, then sources. When the content interleaves paragraphs, subheads, lists, the exhibit and a "Take action" list, keep its order exactly (in the kit, a topic's `body`) rather than forcing it into lead, exhibit, rest.
+- **"Take action" and other tick lists inside an article.** The content's own label in Semibold, then each item with an empty tick box hanging at the rail and its first sentence in Semibold, as the content sets it. No tinted box behind it: 48 pt of space above sets it apart.
+- **Checklist.** The whole list on one page so readers can scan it in order (Spacing), with one shared notes area. Give a worksheet more pages only when each question needs its own space to write.
+- **Primary action.** One filled button per page, only where the reader is ready to act: approved accent fill, white Work Sans Semibold text, a short action verb, at least 36 pt tall, the whole rectangle clickable. Place advisor matching after the reader has context, for example on the page that follows the checklist. Chapter navigation and sources stay text links.
+- **Disclosures.** The complete text, white type on the theme's darkest stop.
+- **Back cover.** The theme colour with a light, high-contrast button and the contact lines.
+- **Running head and footer.** On reading pages: the Datalign logo in black on the left rail, the chapter name in gray at the right rail; the footer carries the page number only. The logo is pure black on white and pure white on dark.
+
+## Exhibits
+
+```
+What is the point of this section?
+├── One fact                              → no exhibit; the text says it
+├── 1–3 numbers                           → key figures
+├── A number that comes from a sum        → the sum written out ("Less:" lines, the answer row last)
+├── 3–6 things in no particular order     → a list
+├── 3–6 things in an order, or to do      → numbered steps
+├── Several options on the same criteria  → a table
+└── Amounts, a trend or proportions       → a chart: values next to the marks, the baseline or benchmark explicit
+    (a line chart puts each line's end value and name at its end, the answer line in the accent and the others black;
+     the axis name sits above the axis, never rotated over the tick labels; redraw only from the source's own data or
+     stated assumptions, and check the redrawn end values against the printed ones before placing it)
+```
+
+Take the first branch that carries the whole point. Each step down costs the reader effort, so it must show something the one above cannot.
+- Never draw what a number already says: a bar that restates "$85,000" is decoration.
+- Never repeat a value. A figure in an exhibit is not repeated in its note or the text.
+- One answer per exhibit may take the theme accent. Two accented values make the reader choose.
+- No legends, pies or 3D. Readers on paper and in greyscale cannot match swatches.
+- **No exhibit numbers or generic labels** ("Exhibit 3"), unless the user asks for them, or the approved copy cites them ("Figure 3 shows …"): then keep the content's own number, in gray above the caption, because the copy cannot change and a dangling "Figure 3" sends readers looking. Add a short caption only when it gives a unit, time period, population, measure or benchmark that the headline and labels leave unclear. Cross-reference by topic name or page link.
+- Keep every qualification, source and "hypothetical" label the content carries.
+
+**Numbers.** A figure the reader should remember is set large, labelled, and alone on its line; everything else stays in the text or a table.
+- **Hero figures** (Bricolage 760, 48 / 52 pt) are the answer and anything it is directly compared with: before and after, three claiming ages, net worth beside investable assets. Only the answer takes the accent; the figures it is compared with stay black, so the eye lands on one number.
+- **Supporting figures** (Work Sans Semibold 20 / 24 pt) are the inputs to an answer: sale proceeds, cost, gain.
+- **Labels and captions:** a short label sits above each figure (Semibold 12 / 16 pt: "Age 62", "Before", "Net worth"); a caption below says what the figure measures (Regular 12 / 16 pt), in Semibold under the accented one. Never repeat the label inside the caption.
+- **Figures in a row share one baseline.** Label, figure and caption each sit on a row shared across the figures: labels align to the bottom, so a label that wraps to two lines grows upward and its figure stays on the line with the others; captions align to the top. A figure without a label or caption leaves that row empty. Never let a long label push its figure down: unequal baselines read as unequal values.
+- **Parallel figures** sit on the grid columns (two at 52 and 316 pt, three at 52, 228 and 404 pt) and share a first baseline, so they read as one comparison.
+- **A sum written out:** each line's label on the left in body text, its amount on the right in Semibold 20 pt on one right edge; a light rule closes the sum; the answer row has a Semibold label and a hero figure in the accent.
+- **Signs and precision:** a negative amount takes a true minus before the currency sign (−$60,000), never a hyphen. Figures compared with each other keep the same precision. Words the content attaches to a figure ("About 19%", "More than three million") stay part of the figure.
+
+**Tables.** Set column widths from the actual rows, inside the outer rails; widen the table before reducing type. A column of amounts, counts or percentages shares one right edge for its heading lines and its values, with tabular figures and the same precision throughout the comparison. A column of categories, prose or mixed content shares one left edge. All headings and all cells in a row share a first baseline. Cells are 12 / 18 pt, smaller than the body, so a table reads as reference with air between its lines. A black rule runs under the heading row, or across the top when the content gives no headings; light gray rules separate the rows. Never invent column headings the content does not give. Rules only where they track rows, mark a total or give a baseline.
+
+## Type
+
+Bricolage Grotesque for short display moments: the cover, chapter titles, short questions and key figures. Work Sans for everything else. Bricolage 760 suits two to six words; set across a whole sentence it turns into a black block, so a quotation or a longer question takes Work Sans Semibold instead. One style per role across the guide; no other families, no other sizes. Embed both fonts from static instances, never the variable fonts: Work Sans at its weights, Bricolage at 760 and the 54 pt optical size (its 96 pt cut is tighter and harsher than any size the guide sets).
+
+| Role | Typeface and weight | Size / line height (pt) |
+|---|---|---|
+| Guide title on the cover | Bricolage Grotesque 760 | 60 / 58 |
+| Chapter title on an opener | Bricolage Grotesque 760 | 54 / 56 |
+| Question page, six words or fewer | Bricolage Grotesque 760 | 54 / 56 |
+| Quotation, or a question longer than six words | Work Sans Semibold 600 | 48 / 48, tracking −3% |
+| Contents, article and checklist headline | Work Sans Semibold 600 | 36 / 41 |
+| Hero figure: the answer, and the figures it is compared with | Bricolage Grotesque 760 | 48 / 52 |
+| Supporting figure, a line of a sum | Work Sans Semibold 600 | 20 / 24 |
+| Table headings, short captions, the label above a figure | Work Sans Semibold 600 | 12 / 16 |
+| The caption below a figure | Work Sans Regular 400 | 12 / 16 |
+| Body, lead and list text | Work Sans Regular 400 | 14 / 22 |
+| Table cells | Work Sans Regular 400 (row heads Semibold 600) | 12 / 18 |
+| Checklist questions | Work Sans Regular 400 | 13 / 18 |
+| Notes and sources | Work Sans Regular 400 | 10 / 15 |
+
+- The cover and chapter openers are the strongest title moments. The same semibold headline opens every article, table and checklist page, so readers recognise where a page starts.
+- Sentence case for every heading. One or two lines on an article page; a question or statement page may take a third line when the wording breaks naturally.
+
+## Grid
+
+- Outer rails at 52 pt and 560 pt from the left trim. Headlines, leads, paragraphs, exhibits and notes all start at 52 pt.
+- Prose runs at a 428 pt measure, with the same left edge above and below an exhibit. Wide tables and comparison blocks may reach the right rail.
+- Hanging indents only where they mark a real structure: numbers and labels on the left rail with their text at 132 pt; a plain dash on the rail with its text 18 pt in, so the dash stays with its line; checkboxes indented 25 pt, sharing that edge with the notes area.
+- Parallel blocks: two columns start at 52 and 316 pt, three at 52, 228 and 404 pt, with 20 pt gutters. Align their first baselines.
+
+## Spacing
+
+Measure text gaps between baselines.
+- 42 pt from the last headline baseline to the first line of the lead. Body on 22 pt leading, 8 pt between paragraphs.
+- An exhibit on an article's first page starts 320 pt from the top or 48 pt after the text above it, whichever is lower, so exhibits line up across the guide. The height is adjustable: `GUIDE.exhibitTop` sets it for the guide (in pt; 0 turns it off), and an exhibit's own `hold` (pt, or false) overrides it. Change it only when the proof shows a gap a reader would take for a mistake, such as a tall gap under a headline with no text before the exhibit. Never change it to make pages fit: in three test guides, turning it off changed no page count.
+- 32 pt from a caption to the first table heading or chart label, and from the last data baseline to the note. 48 pt after the note before the text resumes. A calculation between a lead and a separate results block gets 48 pt on both sides, measured from the last baseline of the longer column.
+- Tables: 18 pt leading in cells, 16 pt extra after the tallest cell of each body row, 36 pt from the last heading baseline to the first body row, at least 16 pt between columns. Inside one cell, 8 pt extra between distinct entries (two awards); a single wrapped entry keeps the normal leading. Dividers sit in the space between rows.
+- Checklist: 13 pt questions on 18 pt leading, 8 pt extra between items, a clarification directly under the question it answers, one notes area with 28 pt between writing rules.
+
+## Colour
+
+- **Reading pages** (contents, question pages, articles, checklists): pure white paper `#FFFFFF`, pure black type `#000000` for titles, body, table text, chart labels and text links. Neutral gray `#595959` for notes, sources and running metadata. Palette-coloured text or a tinted page tints the whole guide: Matcha Latte read as "too green".
+- **The theme goes to**: the illustrations, chapter opener fields (as a pale tint) and their two labels, one key value or data mark per exhibit, the filled button, and the dark cover, disclosures and back cover.
+- **The accent** for the button and key values is the first colour along the theme's own gradient, from its 50% stop toward its dark end, that reaches 4.8:1 on white: `new-guide.mjs` works it out from the theme's name and checks every pair (`palette.mjs` does the work). White button text needs that 4.8:1; never pick the accent by eye.
+- **One main use of colour per page.** Check the cover, chapter openers and closing pages together at thumbnail size. If one hue dominates several pages in a row, or both an illustration and the field around it, move one of those surfaces to white or a neutral.
+- Solid colours only: no gradients, tints behind text blocks, shaded boxes or coloured side bars. The illustrations provide the texture.
+- **Dividers only where they carry structure or measurably help reading:** table rows, a total or answer row, a line to write on. Never between contents entries, list items, paragraphs or sections: space and type already group them, and every extra line makes the page busier.
+
+## Images
+
+Process step 3 decides the source: generated illustrations for a topic guide, photographs from the user for a city guide. Every picture gets the same brief and the same review. For a city guide the brief is what you ask the user for ("a daylight street of homes in an Atlanta neighbourhood, for the housing chapter").
+
+**Brief every image before it exists.**
+1. Write the page's question or promise, the specific subject that expresses it, and the connection in one sentence.
+2. If the same picture would fit several unrelated guides or chapters equally well, choose a more specific subject. A retirement guide: a notebook used to plan spending, seedlings at different stages, water released through a sluice: three different planning tasks, three different pictures.
+3. If the connection needs more than one sentence to explain, the subject fails, however good it looks.
+4. The picture must feel hopeful. Calm is fine; negative or hopeless never. Readers open a pensions or retirement guide already worried about money, and chapters such as a gender gap or divorce are heavy on their own: the picture is where the guide shows that things can go well. Walk this for every subject:
+   - Is anyone or anything stuck, broken, lost, alone in an empty place, waiting, turning away or heading into the dark? → change the subject.
+   - Does the chapter name a problem (a gap, an imbalance, a divorce)? → show it being put right or the way through it, never the problem at its worst: a river crossed on stepping stones, not a river with no way across.
+   - Light: full daylight, always. Never dusk, night or a dark sky, on the cover too: a dark cover takes a daylight picture with a hard top edge (`GUIDE.coverArtEdge = "hard"`), never a night sky that blends into it. A navy-sky dawn cover (a lone walker climbing steps toward a glow) read as "creepy" and was regenerated.
+   - People act, together or with something in their hands: planting, carrying, sorting, talking. Never a lone figure seen from behind walking away, and never a path, stairs or road that leads into a glow on the horizon: together they read as death or the afterlife.
+   - Never: storms, rain, fog, bare winter trees, dead or wilting plants, ruins, abandoned or broken things, closed gates, dead ends, cliff edges, falling or sinking, a hunched or crying figure.
+   - Placing: on a dark cover the daylight picture starts 48 pt below the cover's words and runs to the bottom with a hard edge. On an opener, fade the picture's top 30 pt into the field (`GUIDE.openerArtFade`) only when it was briefed with a flat field-coloured sky or wall; a picture with detail at its top (chairs, a wall, trees) keeps a hard edge, because a fade over detail reads as fog.
+
+**Generating illustrations (topic guides).** Generate them in Figma when the Figma MCP is connected (below), or with your own image tool if you have one. Otherwise give the user one prompt per image, built from the brief, to run in ChatGPT:
+
+> Editorial illustration, wide, [cover: for the bottom of the cover, about 1.6 : 1 / chapter opener: 612 × 350 pt, for a bottom bleed]. Subject: [subject from the brief, and what to leave out]. Mood: positive and hopeful, calm and grounded in everyday life; clear daylight. One strong shape. The sky across the top quarter is flat [cover: clear daylight blue / opener: the opener field colour] with no detail [opener: so it blends into the page above]. Style: soft, flat gouache shapes with a gentle paper grain, like a quiet picture-book spread; few elements, large calm areas, clean silhouettes, no outlines, no small detail, no photographic lighting. Colours by material: sky, water, paper, stone and wood keep their natural colours; carry the theme ([theme name]: [its 5 hex stops]) through recognisable objects and details; the deepest shadows use [the theme's darkest stop]. People only small and at a distance, no recognisable faces. No storms, rain, fog, bare trees, broken or abandoned things, dead ends. No text, logos, money, coins, charts or piggy banks.
+
+- The deepest shadows come from the theme so no dark from another palette appears at random. Ask for the largest size the tool offers.
+- Name what to leave out ("no buildings, no village, no lights"). Without it the model fills the scene with a village, a church and a sunset: a first Peacock cover came back that busy and was regenerated.
+- Never ask for a sunset or orange sky: warm light against the theme's cool stops reads as a clash.
+- A chapter opener whose text runs long gets a shorter band (the kit crops the picture around its middle). Brief that picture with the subject in the middle third of its height.
+
+**Generating in Figma**, when the Figma MCP is connected: create a new draft design file on the team the user picks (its AI credits pay for every image), then `generate_image` with model `gpt-image-2.5-sunburst`, one call per image. A call can time out while the image is still made: list the file's frames before generating again, and fetch a finished frame with `download_assets`. Download every image at once (the links expire in 7 days), keep the PNG, place a JPEG at quality 90 (a guide with five PNGs weighed 11.7 MB, with JPEGs 2.2 MB). The output is 1536 px wide: fine on screen, soft in print, so say so in the hand-off. A Free Weave plan cannot run the GPT image models.
+
+**Photographs (city guides).** A city guide shows the real city in photographs, on the cover and the chapter openers, and the user provides every one of them; topic guides use generated illustrations.
+- Source: ask where each photo comes from before using it. The user's own or commissioned photos, or a licence from a library (Unsplash, Unsplash+, Adobe Stock): allowed. Pinterest, Google Images or any other website: never, because those photos belong to someone else and give no right to reuse. Credit every photo on the disclosures page ("Photography: <photographer> / Unsplash").
+- A chapter with no usable photo: tell the user what it needs, from the brief, and leave that opener without a picture until it arrives. Never fill the gap with a generated image or a photo you found yourself.
+- Subject: places residents use (a park, a neighbourhood street, a transit platform, a trail), not only landmarks; the chapter's own subject when there is one (homes for housing, a platform or trail for getting around).
+- Review each candidate in this order and stop at the first failure:
+  1. Real? Warped towers, melted detail or impossible light mean a generated image: reject.
+  2. Daylight? Dusk, night or a storm sky: reject (the Hope rule).
+  3. Logos, brand names, billboards, shop signs, murals, public art or recognisable faces? Crop them out if the crop keeps the subject; otherwise reject. Licences don't cover them, and in a financial guide a face reads as a client testimonial.
+  4. At least 2550 px wide after cropping, for a full-width placement.
+  5. Placed in its frame at page size, does it still feel like a good day? A crop can turn a bright photo dark and empty (an empty interchange at sunset): reject.
+- Colours stay real: no duotone, tint or recolouring. Choose the theme to sit with the photos (Process step 2).
+- On an opener the photo fills the band with a hard edge, no fade: a photo's top carries detail.
+
+**City guide cover** (design decision, December 2026). The photograph fills the cover and the title block sits in its sky.
+- Choose the cover photo for a clean sky over the top 40% of the page, where the series label, title, lead and button sit. If no candidate has one, ask for another photo. Never set the title over buildings or trees, and never rescue it with a gradient or a tinted box.
+- Ink: black type and logo on a pale sky (the default), white on a deep one (`coverPhoto.ink: "light"`). Run `node ~/.datalign-guide/tools/cover-contrast.mjs <guide.html>`: it measures the photo behind each line of cover type. The title needs at least 3:1 against the darkest 5% of its background for black type (the brightest 5% for white), the smaller lines at least 4.5:1. If the chosen ink fails, move the photo (`coverPhoto.pos`) or choose another photo.
+- The button keeps the accent fill with white text.
+
+**Review every image before placing it.**
+- **Subject:** a reader who sees the opener before its title can guess the chapter, or sees why the picture belongs once they read it.
+- **Hope:** look at the picture without its title and ask whether it feels like a good day. If it feels lonely, late, cold, stuck or sad, re-brief it, however well it fits the chapter.
+- **Crop:** place the actual image in its frame and keep the details that explain the chapter; reframe approved art rather than cropping its meaning off.
+- **Cover at thumbnail size:** the title reads first. If the illustration pulls the eye first, remove competing objects and busy, high-contrast detail before touching the type.
+- **Opener at thumbnail size:** the subject reads and belongs to the chapter. At page size: the full headline has contrast, the grain survives, the edges crop cleanly.
+- **Resolution:** at least 2550 px across a full-width placement (300 ppi on a 612 pt page). Smaller images print soft.
+- Never an image on an article page: the exhibit is the picture. Never draw illustrations in code: they read as machine-made.
+
+## Review
+
+Render every page of the exported PDF.
+
+**At thumbnail size**, read consecutive pages: the transitions between chapters, the rhythm of quiet and dense pages, white reading pages against the chapter colours, one main use of colour per page.
+
+**At page size**, walk every page:
+1. **Subtract.** For each badge, icon, rule, caption, container and word, ask what breaks if it is gone. If nothing breaks, delete it. Walk the page again after deleting: an element that survived the first walk often only balanced something you removed.
+2. **Roles.** Every title has the role's style, and every size on the page is in the type table.
+3. **Rails.** Overlay the rails on the contents page, a page with an exhibit and the checklist, and check every repeated role against them. Remove the guides from the exported proof.
+4. **Tables and charts.** Trace one comparison across a row, and each numeric heading down to its first and last value. Check one chart's scale and units.
+5. **Hierarchy.** On each page the reader meets the question, then the answer, then the detail.
+6. **Proof.** Every number, award, quote and survey result traces to the content with its citation. Never fill a slot with an invented figure, testimonial or logo; leave it empty and ask.
+7. **Links.** Contents links, page numbers, citations and the destination of the whole button rectangle.
+8. **Last look.** What here would make a designer suspect a machine made it? Fix it and look again.
+
+After any layout change, render and review the affected pages again. For a Figma review, give each page its own named, high-resolution proof, in reading order.
+
+Guide-specific checks live in `references/`: `references/high-net-worth.md` for the High Net Worth edition.
+
+## Copy and links
+
+- The content's words, as approved. Sentence case for headings; keep the content's punctuation.
+- Text links are black; only the primary action is a button.
+- Cross-references use the topic name or a page link computed from the final sequence.
+
+## Never
+
+- Never change approved copy, and never ship a proposed line unmarked.
+- Never cut copy to make room: split the page.
+- Never change a type size, leading or gap to make one page fit.
+- Never more than one exhibit or one button on a page.
+- Never an image whose source the user cannot name, a recognisable face, or an illustration drawn in code.
+- Never palette-coloured text on a reading page, or a dark chapter opener.

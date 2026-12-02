@@ -1,0 +1,10 @@
+{
+  "name": "datalign-guide-kit",
+  "private": true,
+  "description": "The renderer the Datalign guide skill uses: HTML and CSS pages printed to PDF by a pinned Chromium.",
+  "type": "module",
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "playwright-core": "1.59.1"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+kit/node_modules/
+kit/config.json
+kit/VERSION
+tests/out/
+.DS_Store

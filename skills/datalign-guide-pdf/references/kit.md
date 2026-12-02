@@ -1,0 +1,89 @@
+# The guide kit: commands and the content file
+
+The kit turns a guide's content file into a PDF: HTML pages printed by a pinned Chromium, with the Datalign fonts embedded. The installer puts it in `~/.datalign-guide` (on Windows `%USERPROFILE%\.datalign-guide`). Every command below is `node ~/.datalign-guide/tools/<tool>.mjs`.
+
+## The loop, every guide
+
+1. **First guide on this computer, or any command fails:** run `doctor.mjs`. If a line shows ✗, follow its → fix. If the fix is "run the install command", ask the user to run `npx github:martta-datalign/datalign-guide-skill` in a terminal; never install packages or browsers yourself.
+2. **Make the folder:** `new-guide.mjs "<folder>" --theme "<Theme>" --title "<Guide title>"`. Put it where the user keeps their work (ask once; suggest `~/Documents/Datalign guides/<guide name>`), never inside `~/.datalign-guide`, which the next update replaces.
+3. **Write `content.js`** from the approved copy (format below). Put pictures in `images/`.
+4. **Render:** `render.mjs "<folder>/guide.html" "<folder>/out/<short-name>"`.
+5. **Read the result.** The render prints every page's room ("OVER by" = content runs off the page) and the PDF check. Look at `out/<short-name>-sheet-1.png` (thumbnails) and every `-pNN.png` (page size), as the skill's Review section says.
+6. **Fix and render again** until there is no OVER, no ✗ and the review is clean. Never shrink type or spacing to fit: the kit already splits and flows articles by the skill's render-and-fit rules.
+7. **Hand off** the PDF (`out/<short-name>.pdf`), the proposed lines (`GUIDE.PROPOSED`), where every picture came from, and the guide type you judged (skill, step 3).
+
+## Commands
+
+| Command | What it does | Exits 1 when |
+|---|---|---|
+| `doctor.mjs [--quick]` | Checks Node, kit files, packages, browser, fonts, a sample render, the skill's install, Figma | something required fails |
+| `new-guide.mjs <folder> --theme "<Theme>" [--title "…"] [--force]` | Makes a guide folder: `guide.html`, `content.js` starter, `theme.css` (contrast-checked), `images/`, `out/`, `_kit/` | the folder isn't empty, or the theme fails a contrast check |
+| `render.mjs <guide.html> <outPrefix> [--pages 1,2] [--no-png] [--no-sheet] [--quiet]` | Writes the PDF, one PNG per page, contact sheets; prints room per page and the PDF check | a page overflows, a file is missing, a script errors, or the PDF check fails |
+| `check-pdf.mjs <file.pdf>` | Fonts embedded and not Type 3; size under 10 MB | a check fails |
+| `cover-contrast.mjs <guide.html>` | City guide photo cover: contrast of black and white type against the photo behind each line | neither ink passes |
+| `palette.mjs "<Theme>" <5 stops> [--out theme.css]` | Works out a theme's colour roles and checks every pair (new-guide runs it for you) | — (prints FAIL and writes nothing) |
+
+Themes: the 20 names in `references/theme-palettes.md` (case doesn't matter).
+
+## content.js
+
+`content.js` defines `GUIDE`. Copy goes in exactly as approved; HTML is allowed inside strings (`<b>`, `<br>`, `<sup>1</sup>`, links). Mark every line you wrote yourself with `// PROPOSED: <why>` and list it in `GUIDE.PROPOSED`.
+
+### GUIDE
+
+| Field | Meaning |
+|---|---|
+| `series`, `title`, `coverTitle`, `subtitle` | Cover label, guide name, cover title, cover lead |
+| `ctaLabel`, `ctaUrl` | Cover button, only when the copy has one |
+| `coverArt4`, `coverArtEdge: "hard"` | Topic guide: illustration below the dark cover, starting 64 px under the words, clean top edge |
+| `coverPhoto: { src, pos, ink }` | City guide: full-bleed photo; `pos` is a CSS object-position ("center top"); `ink: "light"` for white type on a deep sky. Run `cover-contrast.mjs` |
+| `openerArtFade: true` | Fade opener pictures into the field; only for art briefed with a flat field-coloured top |
+| `exhibitTop` | Points from the page top where an article's first exhibit starts (default 320; 0 = off). Change only for a gap that looks like a mistake |
+| `parts: [{ n, title, label?, desc?, lead?, art4? }]` | Chapters. `label` replaces "Part n" ("Step 1"); `desc` shows on Contents and the opener; `lead` overrides it on the opener; `art4: { src, pos }` is the opener picture. A part with no `opener` in the sequence is still listed on Contents |
+| `PROPOSED: [ … ]` | Every line you wrote, for the hand-off |
+
+### GUIDE.sequence, in reading order
+
+| Item | Page |
+|---|---|
+| `{ type: "cover" }`, `{ type: "contents" }` | Cover; contents with page ranges worked out from the final pages |
+| `{ type: "opener", part: n }` | Chapter opener |
+| `{ type: "topic", id, part?, headline, body: [ … ] }` | An article. `id` is unique (letters, digits, hyphens); `part` sets the running head; leave `part` out for front matter |
+| `{ type: "statement", id, part?, text, by? }` | Question or statement page, 20 words or fewer; `by` is the attribution |
+| `{ type: "disclosures", title, paras: [ … ] }` | Disclosures, white on the theme's darkest colour |
+| `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ] }` | Back cover; `cols` are office columns, first line semibold |
+
+### A topic's `body`, in the content's own order
+
+| Item | Use |
+|---|---|
+| `"text"` | A paragraph. The first one is the lead. One ending in a colon never ends a page |
+| `{ type: "sub", text }` | A subhead inside the article; never ends a page |
+| `{ type: "list", items: ["…"] }` | Dashed list; breaks between items, two each side |
+| `{ type: "steps", items: [{ h?, txt }] }` | Numbered list (numbers on the rail) |
+| `{ type: "checklist", label: "Take action", items: [{ h, txt }] }` | Tick boxes; `h` is the item's semibold first sentence; four items or fewer stay together |
+| `{ type: "questions", items: [{ q, options: ["Yes", "No"] }] }` | Questions answered by ticking an option |
+| `{ type: "callout", text }` | A set-off definition or quotation longer than 20 words |
+| `{ type: "exhibit", label?, caption?, hold?, note?, blocks: [ … ] }` | The article's one exhibit. `label` only when the copy cites it ("Figure 3."); `note` carries notes and sources (`<br>` between them) |
+| `{ type: "sources", items: [{ n, html }] }` | Footnotes at the foot of the article's last page; `n` matches the `<sup>` in the text |
+
+### Exhibit blocks
+
+| Block | Shape |
+|---|---|
+| `{ type: "figs", size?: "s", items: [{ lab?, val, txt?, answer? }] }` | Key figures (1–3); `answer: true` takes the accent (one per exhibit); `size: "s"` for supporting figures. Figures share a baseline |
+| `{ type: "table", head?, over?: { span, text }, rows, widths?, right?, rowh?, em?, total? }` | Table. `widths` in px summing to 677.33; `right`: indexes of numeric columns; `rowh`: first column as row heads; `em`: accented columns; `total`: last row is a total. A `<br>` in a cell separates entries; `<span class="dim">…</span>` adds a grey description |
+| `{ type: "columns", cols: [{ k, title, items: [{ h, bullets }] }] }` | A framework in three columns (Step 1, 2, 3) |
+| `{ type: "line", xMax, step, yMax, yTicks, xTicks, xLabel, yLabel, series: [{ pts, end, label, answer? }], aside? }` | Line chart; values written at the line ends. Redraw only from the source's own data or stated assumptions |
+| `{ type: "ledger", rows: [{ k, v, kind?, accent? }] }` | A sum written out; `kind: "total"` or `"answer"` for the closing rows |
+| `{ type: "rows", hd?, rows: [{ name, sub?, v, answer? }] }` | Options compared on one number |
+
+## When something goes wrong
+
+| You see | Do |
+|---|---|
+| `OVER by …` on a page | A single block taller than a page (a very long table or list) can't move: check it splits (tables break between rows; lists between items). Never change type sizes |
+| `Missing file: …/images/…` | The picture isn't in `images/` under that name |
+| `✗ … Type 3` | A font isn't from the kit: the guide must use `_kit/fonts` |
+| `✗ … over the 10 MB email limit` | Save pictures as JPEG at quality 90 |
+| `The browser didn't start` | Run `doctor.mjs`; if it still fails, ask the user to run the install command |

@@ -1,0 +1,378 @@
+/* Datalign guide system: v4 page builder for the merged skill (skill/datalign-guide-merged/SKILL.md).
+   A guide is data; the kit owns every page and block type. Copy is placed exactly as given. */
+
+const K = (() => {
+  const logo = (cls = "logo") => `<span class="${cls}">${window.LOGO_MONO}</span>`;
+  let G = null, pageNo = 0;
+  const pages = [], ids = {};
+  const pad = (n) => String(n).padStart(2, "0");
+
+  // folio: "foot" (bottom right), "top" (upper right, for pages whose image reaches the bottom), or none
+  function shell({ id, cls = "", style = "", rh = null, folio = "foot", inner }) {
+    pageNo += 1;
+    if (id) ids[id] = pageNo;
+    const rhHtml = rh ? `<div class="rh">${logo()}<span class="ch">${rh}</span></div>` : "";
+    const f = folio === "foot" ? `<div class="ft">${pad(pageNo)}</div>` : folio === "top" ? `<div class="folio-top">${pad(pageNo)}</div>` : "";
+    pages.push(`<section class="page ${cls}" style="${style}" id="pg-${pageNo}" data-page="${pageNo}">${rhHtml}${inner}${f}</section>`);
+  }
+  const chapter = (n) => { const p = G.parts.find((x) => x.n === n); return p ? p.title : ""; };
+  const sources = (list) => !list || !list.length ? "" :
+    `<ol class="sources r-note">${list.map((s, i) => { const n = s.n || (list.length > 1 ? i + 1 : ""); return `<li>${n ? `<span>${n}.</span>` : ""}<span>${s.html || s}</span></li>`; }).join("")}</ol>`; // a source may be {n, html}: n is the footnote number the body uses
+  const paras = (l, cls) => !l ? "" : (Array.isArray(l) ? l : [l]).map((x) => `<p class="r-body measure ${cls || ""}">${x}</p>`).join("");
+  // the lead: the content's first paragraph(s), as written
+  const lede = (l) => !l ? "" : (Array.isArray(l) ? l : [l]).map((x, i) => `<p class="r-body measure ${i ? "" : "lead"}">${x}</p>`).join("");
+  const takeaway = (t) => !t ? "" : `<p class="r-body measure takeaway">${t.lead}${t.rest ? ` ${t.rest}` : ""}</p>`;
+  const cta = (c) => c ? `<p class="r-body measure takeaway"><a class="semi" href="${G.ctaUrl}">${c}</a></p>` : "";
+
+  // a question page: Bricolage for six words or fewer; a quotation or a longer question in Work Sans Semibold
+  const qText = (html, quote) => {
+    const words = html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length;
+    return `<h2 class="${quote || words > 6 ? "r-quote" : "r-display"} measure">${html}</h2>`;
+  };
+
+  // a negative amount takes a true minus sign (−), not a hyphen; the content's figures are otherwise untouched
+  const minus = (v) => String(v).replace(/^-(?=[$£€\d])/, "\u2212");
+
+  /* ------------------------------ blocks ------------------------------ */
+  const B = {
+    // hero figures (size "s": supporting figures): label above in Semibold 12, the figure, a caption below in 12
+    figs: (b) => `<div class="figs" style="grid-template-columns:repeat(${b.cols || b.items.length}, ${b.items.length === 1 ? "var(--measure)" : b.items.length === 2 ? "325.333px" : "208px"})">${b.items.map((f) =>
+      `<div class="fig">${f.lab ? `<div class="lab r-label">${f.lab}</div>` : ""}<div class="val ${b.size === "s" ? "r-figure-s" : "r-figure"} ${f.answer ? "answer" : ""}">${minus(f.val)}</div>${f.txt ? `<div class="txt r-small ${f.answer && f.lab ? "answer-cap" : ""}">${f.txt}</div>` : ""}</div>`).join("")}</div>`,
+    ledger: (b) => `<div class="ledger r-body">${b.rows.map((r) => `<div class="r ${r.kind || ""} ${r.accent ? "accent" : ""}"><span class="k">${r.k}${r.small ? `<small>${r.small}</small>` : ""}</span><span class="v">${minus(r.v)}</span></div>`).join("")}</div>`,
+    // options compared on one number: a two-column table, the numbers on one right edge
+    rows: (b) => `<table class="tb rows">${b.hd ? `<thead><tr class="hd"><th></th><th class="num">${b.hd}</th></tr></thead>` : ""}<tbody>${b.rows.map((r) =>
+      `<tr><td>${r.k ? `${r.k} ` : ""}${r.name}${r.sub ? `<span class="dim">${r.sub}</span>` : ""}</td><td class="num ${r.answer ? "em" : ""}">${r.v}</td></tr>`).join("")}</tbody></table>`,
+    table: (b) => `<table class="tb ${b.widths ? "fixed" : ""}">${b.head ? `<thead>${b.over ? `<tr class="over"><th></th><th colspan="${b.over.span}">${b.over.text}</th></tr>` : ""}<tr>${b.head.map((h, i) => `<th style="${b.widths ? `width:${b.widths[i]}px;` : ""}" class="${b.right && b.right.includes(i) ? "num" : ""}">${h}</th>`).join("")}</tr></thead>` : `<colgroup>${(b.widths || []).map((w) => `<col style="width:${w}px">`).join("")}</colgroup>`}<tbody>
+      ${b.rows.map((row, ri) => `<tr class="${b.total && ri === b.rows.length - 1 ? "total" : ""}">${row.map((c, i) => `<td class="${i === 0 && b.rowh ? "rowh" : ""} ${b.right && b.right.includes(i) ? "num" : ""} ${b.em && b.em.includes(i) ? "em" : ""}">${String(c).split("<br>").map((x) => `<div class="entry">${x}</div>`).join("")}</td>`).join("")}</tr>`).join("")}</tbody></table>`,
+    text: (b) => `<div class="text">${b.paras.map((x) => `<p class="r-body measure">${x}</p>`).join("")}</div>`,
+    steps: (b) => `<ol class="steps">${b.items.map((x, i) => `<li class="r-body"><span>${i + 1}</span><div>${x.h ? `<div class="h">${x.h}</div>` : ""}<div>${x.txt}</div></div></li>`).join("")}</ol>`,
+    list: (b) => `<div>${b.intro ? `<p class="r-body lst-intro">${b.intro}</p>` : ""}<ul class="lst">${b.items.map((x) => `<li class="r-body"><span>–</span><span>${x}</span></li>`).join("")}</ul></div>`,
+    // columns of items under a numbered heading (a framework laid out step by step); no row rules, because rows do not line up in meaning
+    columns: (b) => `<div class="cols3">${b.cols.map((c) => `<div class="col"><div class="col-k r-label">${c.k}</div><div class="col-t">${c.title}</div>${c.items.map((it) => `<div class="ci"><div class="ci-h">${it.h}</div>${(it.bullets || []).map((x) => `<div class="ci-b">${x}</div>`).join("")}</div>`).join("")}</div>`).join("")}</div>`,
+    callout: (b) => `<p class="callout measure">${b.text}</p>`,
+    // a subhead inside an article (the content's own third-level heading)
+    sub: (b) => `<h3 class="r-body sub measure">${b.text}</h3>`,
+    // "Take action": the content's label, then boxes to tick, each with its bold first sentence
+    checklist: (b) => `<div class="ck">${b.label ? `<div class="ck-h r-label">${b.label}</div>` : ""}<ul>${b.items.map((x) => `<li class="r-body"><span class="box"></span><div>${x.h ? `<b>${x.h}</b> ` : ""}${x.txt || ""}</div></li>`).join("")}</ul></div>`,
+    // questions to answer by ticking an option
+    questions: (b) => `<ol class="qs">${b.items.map((x, i) => `<li class="r-body"><span>${i + 1}.</span><div>${x.q}<div class="opts">${x.options.map((o) => `<span class="opt"><span class="box"></span>${o}</span>`).join("")}</div></div></li>`).join("")}</ol>`,
+    // a line chart: values sit at the ends of their lines; the answer line takes the accent
+    line: (b) => {
+      const W = 677.333, H = b.height || 344, L = 76, R = 200, T = 30, Bm = 56;
+      const pw = W - L - R, ph = H - T - Bm;
+      const X = (x) => L + (x / b.xMax) * pw, Y = (y) => T + ph - (y / b.yMax) * ph;
+      const grid = b.yTicks.map((t) => `<line x1="${L}" x2="${L + pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)" stroke-width="1"/><text x="${L - 10}" y="${Y(t) + 4.5}" text-anchor="end" class="ax">${b.yFmt ? b.yFmt(t) : t.toLocaleString("en-US")}</text>`).join("");
+      const xt = b.xTicks.map((t) => `<text x="${X(t)}" y="${T + ph + 22}" text-anchor="middle" class="ax">${t}</text>`).join("");
+      const lines = b.series.map((sr) => `<polyline fill="none" stroke="${sr.answer ? "var(--accent)" : "var(--text)"}" stroke-width="${sr.answer ? 3 : 1.5}" points="${sr.pts.map((v, i) => `${X(i * (b.step || 1)).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`).join("");
+      const ends = b.series.map((sr) => { const y = Y(sr.pts[sr.pts.length - 1]); return `<text x="${L + pw + 12}" y="${y - 2}" class="endv${sr.answer ? " answer" : ""}">${sr.end}</text><text x="${L + pw + 12}" y="${y + 16}" class="endl">${sr.label}</text>`; }).join("");
+      return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${b.aria || ""}">${grid}${xt}${lines}${ends}<line x1="${L}" x2="${L + pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--text)" stroke-width="1"/><text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" class="axl">${b.xLabel}</text><text x="0" y="12" class="axl">${b.yLabel}</text></svg>${b.aside ? `<p class="chart-aside r-note">${b.aside}</p>` : ""}</div>`;
+    },
+    quote: (b) => `<div class="quote">${b.k ? `<div class="k r-label">${b.k}</div>` : ""}<p>${b.text}</p></div>`,
+  };
+  // no exhibit numbers or generic labels; a caption only when the content gives one that adds a unit, period or base
+  const exhibit = (e) => `<div class="ex"${e.hold !== undefined ? ` data-hold="${e.hold === false ? 0 : e.hold}"` : ""}>
+      ${e.label ? `<div class="fig-no r-label">${e.label}</div>` : ""}${e.caption ? `<div class="cap r-label">${e.caption}</div>` : ""}
+      ${e.blocks.map((b) => `<div class="blk">${b.pair ? `<div style="display:grid;grid-template-columns:325.333px 325.333px;column-gap:var(--gut)">${b.pair.map((x) => `<div>${(x.stack || [x]).map((y, yi) => `<div style="${yi ? "margin-top:24px" : ""}">${B[y.type](y)}</div>`).join("")}</div>`).join("")}</div>` : B[b.type](b)}</div>`).join("")}
+      ${e.note ? `<p class="ex-note r-note">${e.note}</p>` : ""}
+    </div>`;
+  // a table taller than a page breaks between rows (p.tcut); every piece repeats the heading row, the note ends the last
+  const exhibitPieces = (p) => {
+    const e = p.exhibit;
+    if (!e) return [];
+    const t = e.blocks.length === 1 && e.blocks[0].type === "table" ? e.blocks[0] : null;
+    if (!t || !p.tcut || !p.tcut.length) return [exhibit(e)];
+    const c = [0, ...p.tcut, t.rows.length], last = c.length - 2;
+    return c.slice(0, -1).map((a, k) => exhibit({ ...e, caption: k ? "" : e.caption, note: k === last ? e.note : "",
+      blocks: [{ ...t, total: k === last && t.total, rows: t.rows.slice(a, c[k + 1]) }] }).replace('<div class="ex"', `<div class="ex" data-from="${a}"`));
+  };
+  const exhibitPieces2 = (e) => {
+    const b0 = e.blocks.length === 1 ? e.blocks[0] : null;
+    if (!b0 || !e.cut || !e.cut.length || !["table", "columns"].includes(b0.type)) return [exhibit(e)];
+    const n = b0.type === "table" ? b0.rows.length : Math.max(...b0.cols.map((c) => c.items.length));
+    const c = [0, ...e.cut, n], last = c.length - 2;
+    return c.slice(0, -1).map((a, k) => {
+      const blk = b0.type === "table" ? { ...b0, total: k === last && b0.total, rows: b0.rows.slice(a, c[k + 1]) }
+        : { ...b0, cols: b0.cols.map((col) => ({ ...col, items: col.items.slice(a, c[k + 1]) })) };
+      return exhibit({ ...e, label: k ? "" : e.label, caption: k ? "" : e.caption, note: k === last ? e.note : "", blocks: [blk] }).replace('<div class="ex"', `<div class="ex" data-from="${a}"`);
+    });
+  };
+  const blocks = (list) => list && list.length ? `<div class="blocks" style="margin-top:37.5px">${list.map((b) => `<div>${B[b.type](b)}</div>`).join("")}</div>` : "";
+
+  /* ------------------------------ pages ------------------------------ */
+  const P = {
+    cover() {
+      // a city guide may open on a full-bleed photograph: the title sits in the photo's clean sky in black (check the contrast)
+      if (G.coverPhoto) {
+        const ph = G.coverPhoto;
+        shell({ id: "cover", cls: `cover photo${ph.ink === "light" ? " light" : ""}`, folio: "none", inner: `
+          <img class="cv-photo" src="${ph.src}" alt="" style="${ph.pos ? `object-position:${ph.pos}` : ""}">
+          ${logo()}
+          <div class="cv">
+            <div class="series r-label">${G.series}</div>
+            <h1 class="r-cover">${G.coverTitle}</h1>
+            ${G.subtitle ? `<p class="r-body lead">${G.subtitle}</p>` : ""}
+            ${G.ctaLabel ? `<a class="btn btn-accent" href="${G.ctaUrl}">${G.ctaLabel}</a>` : ""}
+          </div>` });
+        return;
+      }
+      shell({ id: "cover", cls: "cover", folio: "none", inner: `
+        ${logo()}
+        <div class="cv">
+          <div class="series r-label">${G.series}</div>
+          <h1 class="r-cover">${G.coverTitle}</h1>
+          ${G.subtitle ? `<p class="r-body lead">${G.subtitle}</p>` : ""}
+          ${G.ctaLabel ? `<a class="btn btn-light" href="${G.ctaUrl}">${G.ctaLabel}</a>` : ""}
+        </div>
+        ${G.coverArt4 ? `<img class="cv-art${G.coverArtEdge === "hard" ? " hard" : ""}" src="${G.coverArt4}" alt="">` : ""}` });
+    },
+    contents() {
+      shell({ id: "contents", inner: `<div class="body">
+          <h2 class="r-head">Contents</h2>
+          <div class="toc">${G.parts.map((pt) => `<div class="toc-r"><div><a class="nm" href="#pg-${ids[`part${pt.n}`] || pt.first() || 1}">${pt.label ? `${pt.label}: ` : ""}${pt.title}</a>${pt.desc ? `<p class="r-body sm">${pt.desc}</p>` : ""}</div><span class="pg">${pt.pages()}</span></div>`).join("")}</div>
+        </div>` });
+    },
+    opener(pt) {
+      const a = pt.art4 || {};
+      shell({ id: `part${pt.n}`, cls: "op4", style: a.bg ? `--opener-bg:${a.bg}` : "", folio: "top", inner: `
+        ${logo()}
+        <div class="tx">
+          <div class="k r-label">${pt.label || `Part ${pt.n}`}</div>
+          <h2 class="r-display">${pt.title}</h2>
+          ${pt.lead || pt.desc ? `<p class="r-body lead">${pt.lead || pt.desc}</p>` : ""}
+          <div class="ic"><div class="h r-label">In this chapter</div><div class="g">${pt.topics().map((t) => `<a href="#pg-${t.page}">${t.headline}<span>${pad(t.page)}</span></a>`).join("")}</div></div>
+        </div>
+        ${a.src ? `<div class="band${G.openerArtFade ? " fade" : ""}"><img src="${a.src}" alt="" style="${a.pos ? `object-position:${a.pos}` : ""}"></div>` : ""}` });
+    },
+    statement(p) {
+      shell({ id: p.id, cls: "qp", inner: `<div class="q">${qText(p.text, !!p.by)}${p.by ? `<p class="r-body by">${p.by}</p>` : ""}</div>` });
+    },
+    topic(p) {
+      const H = `<h2 class="r-head">${p.headline}</h2>`;
+      const L = lede(p.lede), X = p.exhibit ? exhibit(p.exhibit) : "";
+      const R = `${blocks(p.blocks)}${takeaway(p.takeaway)}${cta(p.cta)}${sources(p.sources)}`;
+      const page = (suffix, html, cont) => {
+        const id = suffix ? `${p.id}-${suffix}` : p.id;
+        shell({ id, rh: chapter(p.part), inner: `<div class="body ${cont ? "cont" : ""}" data-topic="${id}">${html}</div>` });
+      };
+      const q = /\?\s*$/.test(p.headline);
+      if (p.body) {
+        let firstPara = true;
+        const out = [H];
+        const add = (html, bi) => out.push(html.replace(/^<(\w+)/, `<$1 data-bi="${bi}"`));
+        p.body.forEach((it, bi) => {
+          if (typeof it === "string") {
+            // a paragraph that introduces what follows (it ends with a colon) never ends a page
+            const kn = /:$/.test(it.replace(/<[^>]+>/g, "").trim()) ? " kn" : "";
+            add(`<p class="r-body measure${firstPara ? " lead" : ""}${kn}">${it}</p>`, bi); firstPara = false; return;
+          }
+          if (it.type === "exhibit") { exhibitPieces2(it).forEach((x) => add(x, bi)); return; }
+          // sources normally sit at the foot of the page; when another article runs on below, they stay with their own text
+          if (it.type === "sources") {
+            // a source note never sits alone on a page: whatever comes before it moves overleaf with it
+            if (out.length > 1) out[out.length - 1] = out[out.length - 1].replace(/class="([^"]*)"/, (m, c) => (/\bkn\b/.test(c) ? m : `class="${c} kn"`));
+            add(sources(it.items).replace('class="sources', `class="sources${it.inline ? " inline" : ""}`), bi); return;
+          }
+          // the next article, run on below the last one: its headline never ends a page and moves with its first paragraph
+          if (it.type === "headline") { add(`<h2 class="r-head run-on kn" data-anchor="${it.id}">${it.text}</h2>`, bi); firstPara = true; return; }
+          firstPara = false;
+          // lists run on overleaf between items, never inside one; a short tick list (4 items or fewer) stays together,
+          // and a longer list keeps at least two items on each side of a page break
+          const n = it.items ? it.items.length : 0;
+          const keep = (i) => ((it.type === "checklist" && n <= 4) ? i < n - 1 : (n >= 3 && (i === 0 || i === n - 2))) ? " kn" : "";
+          if (it.type === "steps") { it.items.forEach((x, i) => add(`<div class="u u-steps${i ? " u-cont" : ""}${keep(i)}"><ol class="steps"><li class="r-body"><span>${i + 1}</span><div>${x.h ? `<div class="h">${x.h}</div>` : ""}<div>${x.txt}</div></div></li></ol></div>`, bi)); return; }
+          if (it.type === "list") { it.items.forEach((x, i) => add(`<div class="u u-list${i ? " u-cont" : ""}${keep(i)}"><ul class="lst"><li class="r-body"><span>–</span><span>${x}</span></li></ul></div>`, bi)); return; }
+          if (it.type === "checklist") { it.items.forEach((x, i) => add(`<div class="u u-checklist${i ? " u-cont" : ""}${keep(i)}"><div class="ck">${!i && it.label ? `<div class="ck-h r-label">${it.label}</div>` : ""}<ul><li class="r-body"><span class="box"></span><div>${x.h ? `<b>${x.h}</b> ` : ""}${x.txt || ""}</div></li></ul></div></div>`, bi)); return; }
+          // a subhead never ends a page
+          add(`<div class="u u-${it.type}${it.type === "sub" ? " kn" : ""}">${B[it.type](it)}</div>`, bi);
+        });
+        p.unitCount = out.length;
+        const units = out.map((u, i) => u.replace(/^<(\w+)/, `<$1 data-u="${i}"`));
+        const cuts = [0, ...(p.flow || []), units.length];
+        for (let k = 0; k + 1 < cuts.length; k += 1) page(k ? String.fromCharCode(97 + k) : "", units.slice(cuts[k], cuts[k + 1]).join(""), k > 0);
+        return;
+      }
+      // flow: a topic still too long after the splits below runs on overleaf at a paragraph, never inside one.
+      // It keeps its headline on the first page: a question page only earns its place when the answer then fits one page.
+      if (p.flow) {
+        const lp = !p.lede ? [] : Array.isArray(p.lede) ? p.lede : [p.lede];
+        const units = [H, ...lp.map((x, i) => `<p class="r-body measure ${i ? "" : "lead"}">${x}</p>`), ...exhibitPieces(p),
+          blocks(p.blocks), takeaway(p.takeaway), cta(p.cta), sources(p.sources)]
+          .filter((u) => u && u.trim()).map((u, i) => u.replace(/^<(\w+)/, `<$1 data-u="${i}"`));
+        const cuts = [0, ...p.flow, units.length];
+        for (let k = 0; k + 1 < cuts.length; k += 1) page(k ? String.fromCharCode(97 + k) : "", units.slice(cuts[k], cuts[k + 1]).join(""), k > 0);
+        return;
+      }
+      if (!p.split) { page("", H + L + X + R); return; }
+      // a headline that asks a question gets its own page, and the next page answers it without repeating it
+      if (q) {
+        shell({ id: p.id, cls: "qp", inner: `<div class="q">${qText(p.headline)}</div>` });
+        if (p.split === 1) { page("b", L + X + R, true); return; }
+        if (R.trim()) { page("b", L + X, true); page("c", R, true); } else { page("b", L, true); page("c", X, true); }
+        return;
+      }
+      // any other headline: the article simply continues overleaf
+      if (R.trim()) { page("", H + L + X); page("b", R, true); } else { page("", H + L); page("b", X, true); }
+    },
+    disclosures(p) {
+      shell({ id: p.id || "disclosures", cls: "discl", inner: `<div class="body"><h2 class="r-head">${p.title || "Disclosures"}</h2>${p.paras.map((x) => `<p>${x}</p>`).join("")}</div>` });
+    },
+    back(p) {
+      shell({ id: p.id || "back", cls: "back", folio: "none", inner: `
+        ${logo()}${p.site ? `<span class="site">${p.site}</span>` : ""}
+        <div class="bk">
+          <h2 class="r-display">${p.headline}</h2>
+          ${p.text ? `<p class="r-body text1">${p.text}</p>` : ""}
+          ${p.lines ? `<div class="r-body lines">${p.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
+          ${p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}
+        </div>
+        ${p.cols ? `<div class="bk-cols">${p.colsIntro ? `<div class="ci">${p.colsIntro}</div>` : ""}${p.cols.map((c) => `<div>${c.map((l, i) => `<div class="${i ? "" : "semi"}">${l}</div>`).join("")}</div>`).join("")}</div>` : ""}
+        ${p.foot ? `<div class="bk-foot">${p.foot.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}` });
+    },
+  };
+
+  // an exhibit on an article's first page starts at GUIDE.exhibitTop pt from the top (default 320 pt), or 48 pt after the text
+  // above it, whichever is lower on the page. 0 or false turns the hold off; an exhibit's own `hold` overrides the guide's.
+  function holdExhibits() {
+    const guideTop = G.exhibitTop === undefined ? 320 : (G.exhibitTop || 0);
+    document.querySelectorAll(".page .body:not(.cont) .ex").forEach((ex) => {   // a continuation page has no lead to clear
+      const pt = ex.dataset.hold !== undefined ? Number(ex.dataset.hold) : guideTop;
+      if (!pt) return;
+      const px = pt * 4 / 3;
+      const page = ex.closest(".page").getBoundingClientRect().top;
+      const top = ex.getBoundingClientRect().top - page;
+      if (top < px) ex.style.marginTop = `${parseFloat(getComputedStyle(ex).marginTop) + (px - top)}px`;
+    });
+  }
+
+
+  // an opener whose text runs into the art band keeps its words and gets a shorter band: the band starts 24 pt below the
+  // text and the picture is cropped around its middle (brief long-chapter art with the subject in the middle third)
+  function fitCoverArt() {
+    document.querySelectorAll(".cover .cv-art.hard").forEach((img) => {
+      const pg = img.closest(".page").getBoundingClientRect();
+      const top = img.closest(".page").querySelector(".cv").getBoundingClientRect().bottom - pg.top + 64;
+      img.style.height = `${pg.height - top}px`; img.style.objectFit = "cover";
+    });
+  }
+  function fitOpenerArt() {
+    document.querySelectorAll(".op4 .band").forEach((band) => {
+      const pg = band.closest(".page").getBoundingClientRect();
+      const tx = band.closest(".page").querySelector(".tx").getBoundingClientRect();
+      const top = tx.bottom - pg.top + 32;
+      if (top > band.getBoundingClientRect().top - pg.top) band.style.height = `${pg.height - top}px`;
+    });
+  }
+
+  function build(guide) {
+    G = guide;
+    G.parts.forEach((pt) => {
+      const items = () => G.sequence.filter((it) => it.part === pt.n && it.type === "topic");
+      pt.topics = () => items().flatMap((it) => [{ page: ids[it.id] || 0, headline: it.headline },
+        ...(it.body || []).filter((x) => x && x.type === "headline").map((x) => ({ page: ids[x.id] || 0, headline: x.text }))]);
+      pt.first = () => Math.min(...items().map((it) => ids[it.id] || Infinity));
+      pt.pages = () => {
+        const mine = (it) => Object.keys(ids).filter((k) => k === it.id || /^-[b-z]$/.test(k.slice(it.id.length)) && k.startsWith(it.id)).map((k) => ids[k]);
+        const nums = [ids[`part${pt.n}`], ...items().flatMap(mine)].filter(Boolean);
+        if (!nums.length) return "";
+        const a = Math.min(...nums), b = Math.max(...nums);
+        return a === b ? `Page ${pad(a)}` : `Pages ${pad(a)}–${pad(b)}`;
+      };
+    });
+    const render = () => {
+      for (let pass = 0; pass < 2; pass += 1) {
+        pageNo = 0; pages.length = 0; G.ids = ids;
+        G.sequence.forEach((item) => (item.type === "opener" ? P.opener(G.parts.find((x) => x.n === item.part)) : P[item.type](item)));
+      }
+      document.getElementById("doc").innerHTML = pages.join("");
+      holdExhibits();
+      fitOpenerArt();
+      fitCoverArt();
+      document.querySelectorAll("[data-anchor]").forEach((el) => { ids[el.dataset.anchor] = Number(el.closest(".page").dataset.page); });
+    };
+    render();
+    // a topic whose page overflows becomes a question page and an answer page; if the answer page still
+    // overflows, what follows the exhibit continues on a third page. Type and spacing never change to fit.
+    for (let round = 0; round < 2; round += 1) {
+      let changed = false;
+      document.querySelectorAll("[data-topic]").forEach((body) => {
+        const lowest = Math.max(...[...body.children].map((c) => c.getBoundingClientRect().bottom));
+        if (lowest <= body.getBoundingClientRect().bottom + 0.5) return;
+        const id = body.dataset.topic.replace(/-[bc]$/, "");
+        const item = G.sequence.find((x) => x.id === id);
+        if (!item || item.body) return;
+        const q = /\?\s*$/.test(item.headline);
+        const next = body.dataset.topic.endsWith("-b") && q ? 2 : body.dataset.topic.endsWith("-c") ? 2 : 1;
+        if ((item.split || 0) < next) { item.split = next; changed = true; }
+      });
+      if (!changed) break;
+      render();
+    }
+    // still too long: the topic flows. Each round moves the first paragraph or exhibit that crosses the
+    // bottom of a page to the next page. A single unit taller than a page is left and reported by the render.
+    for (let round = 0; round < 24; round += 1) {
+      let changed = false;
+      document.querySelectorAll("[data-topic]").forEach((body) => {
+        const bottom = body.getBoundingClientRect().bottom + 0.5;
+        const item = G.sequence.find((x) => x.id === body.dataset.topic.replace(/-[b-z]$/, ""));
+        if (Math.max(...[...body.children].map((c) => c.getBoundingClientRect().bottom)) <= bottom) {
+          // fits: but a subhead or an introducing paragraph may not be the last thing on a page the article runs on from
+          if (!item || !item.body || !item.flow) return;
+          const ks = [...body.children].filter((c) => c.dataset.u);
+          const end = ks[ks.length - 1];
+          const u = end ? Number(end.dataset.u) : -1;
+          if (ks.length > 1 && end.classList.contains("kn") && u < item.unitCount - 1 && !item.flow.includes(u)) {
+            item.flow = [...item.flow.filter((x) => x !== u + 1), u].sort((a, b) => a - b); changed = true;
+          }
+          return;
+        }
+        if (!item) return;
+        if (!item.flow) { item.flow = []; item.split = 0; changed = true; if (!item.body) return; }
+        const kids = [...body.children].filter((c) => c.dataset.u);
+        const over = kids.find((c) => c.getBoundingClientRect().bottom > bottom);
+        if (!over) return;
+        // a body exhibit taller than a page: cut it at the first row or item that crosses the bottom
+        if (item.body && over.matches(".ex") && over.getBoundingClientRect().height > body.getBoundingClientRect().height) {
+          const ex = item.body[Number(over.dataset.bi)];
+          let r = -1;
+          const tb = over.querySelector("table.tb");
+          if (tb) r = [...tb.tBodies[0].rows].findIndex((tr) => tr.getBoundingClientRect().bottom > bottom);
+          const cols = [...over.querySelectorAll(".cols3 .col")];
+          if (cols.length) r = Math.min(...cols.map((col) => { const i = [...col.querySelectorAll(".ci")].findIndex((ci) => ci.getBoundingClientRect().bottom > bottom); return i < 0 ? Infinity : i; }));
+          if (r > 0 && r !== Infinity) {
+            const u = Number(over.dataset.u);
+            ex.cut = [...(ex.cut || []), Number(over.dataset.from || 0) + r].sort((a, b) => a - b);
+            item.flow = [...item.flow.map((x) => (x > u ? x + 1 : x)), u + 1].sort((a, b) => a - b);
+            changed = true;
+            return;
+          }
+        }
+        // a table taller than a whole page cannot move whole: cut it before the first row that crosses the bottom
+        const tb = over.matches(".ex") && item.exhibit && item.exhibit.blocks.length === 1 && over.querySelector("table.tb");
+        if (tb && over.getBoundingClientRect().height > body.getBoundingClientRect().height) {
+          const r = [...tb.tBodies[0].rows].findIndex((tr) => tr.getBoundingClientRect().bottom > bottom);
+          if (r > 0) {
+            const u = Number(over.dataset.u);
+            item.tcut = [...(item.tcut || []), Number(over.dataset.from || 0) + r].sort((a, b) => a - b);
+            item.flow = [...item.flow.map((x) => (x > u ? x + 1 : x)), u + 1].sort((a, b) => a - b);
+            changed = true;
+            return;
+          }
+        }
+        if (over === kids[0]) return;
+        const prev = kids[kids.indexOf(over) - 1];
+        if (item.body && prev && prev !== kids[0] && prev.classList.contains("kn")) {
+          const pu = Number(prev.dataset.u);
+          if (!item.flow.includes(pu)) { item.flow = [...item.flow, pu].sort((a, b) => a - b); changed = true; }
+          return;
+        }
+        const u = Number(over.dataset.u);
+        if (!item.flow.includes(u)) { item.flow = [...item.flow, u].sort((a, b) => a - b); changed = true; }
+      });
+      if (!changed) break;
+      render();
+    }
+    // a run-on article's page number is known only after the last layout: build once more so lists and contents show it
+    if (document.querySelector("[data-anchor]")) render();
+  }
+  return { build };
+})();
