@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1, December 2026
+
+- Installer: installing from GitHub copied no kit files, because the package itself sits inside a `node_modules` folder. Fixed.
+
 ## 0.1.0, December 2026
 
 First packaged version.

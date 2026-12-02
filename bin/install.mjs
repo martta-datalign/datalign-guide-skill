@@ -79,7 +79,10 @@ step(2, `Copying the kit to ${KIT}`);
 guardKit();
 const keep = (() => { try { return fs.readFileSync(path.join(KIT, "config.json"), "utf8"); } catch { return null; } })();
 fs.rmSync(KIT, { recursive: true, force: true });
-fs.cpSync(path.join(ROOT, "kit"), KIT, { recursive: true, filter: (src) => !src.includes(`${path.sep}node_modules`) });
+const kitSrc = path.join(ROOT, "kit");
+// skip the kit's own node_modules (a maintainer's dev install); match inside the kit only, because an npx install
+// itself lives inside a node_modules folder
+fs.cpSync(kitSrc, KIT, { recursive: true, filter: (src) => !path.relative(kitSrc, src).split(path.sep).includes("node_modules") });
 fs.writeFileSync(path.join(KIT, "VERSION"), `${version}\n`);
 if (keep) fs.writeFileSync(path.join(KIT, "config.json"), keep);
 console.log("✓ Kit copied");
