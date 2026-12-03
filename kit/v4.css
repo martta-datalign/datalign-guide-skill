@@ -27,7 +27,7 @@ body { font-family: "Work Sans", sans-serif; color: var(--text); -webkit-font-sm
 @page { size: 8.5in 11in; margin: 0; }
 @media print { html, body { background: none; } .page { margin: 0 !important; } }
 a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }   /* a link in the text is underlined (design decision, December 2026) */
-.btn, .toc-r a, .toc-ph, .op4 .ic .g a { text-decoration: none; }   /* buttons, contents entries and "In this chapter" rows: their place on the page says they are links */
+.btn, .toc-r a, .toc-ph, .op4 .ic .g a, .bk-qr { text-decoration: none; }   /* buttons, contents entries and "In this chapter" rows: their place on the page says they are links */
 sup { font-size: .62em; line-height: 0; vertical-align: .55em; margin-left: 1px; }
 
 .page { width: 816px; height: 1056px; position: relative; overflow: hidden; background: var(--paper); margin: 24px auto; break-after: page; }
@@ -182,6 +182,14 @@ table.tb { width: 100%; border-collapse: collapse; }
 .bk .text1 { margin-top: 24.07px; }
 .bk .lines { margin-top: 24px; }
 .bk .btn { margin-top: 32px; }
+/* the QR code to the Datalign form: 90 pt square (1.25 in, scans from print) on the right rail, its top level with the button's;
+   its colour is set by the kit: its neighbour's colour when that reaches 4.5:1 on the page, else the headline's */
+.bk-act { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 32px; }
+.bk-act .btn { margin-top: 0; }
+.bk-qr { display: block; width: 120px; height: 120px; margin-left: auto; flex: none; }
+.bk-qr svg { display: block; width: 100%; height: 100%; }
+.back.qr-low .bk-foot { width: calc(var(--w) - 144px); }   /* the QR in the bottom corner: the footer keeps 24px clear of it */
+.back.qr-low .bk-foot > div { text-wrap: balance; }                /* and a wrapped line never leaves one word alone */
 .bk-ci { position: absolute; left: var(--l); bottom: 416px; color: #fff; font-size: 13.333px; line-height: 20px; }
 .bk-cols { position: absolute; left: var(--l); width: var(--w); bottom: 140px; display: grid; grid-template-columns: repeat(3, 208px); column-gap: var(--gut); row-gap: 20px; color: #fff; font-size: 13.333px; line-height: 20px; }
 .bk-cols .semi { font-weight: 600; }

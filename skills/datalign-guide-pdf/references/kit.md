@@ -7,10 +7,11 @@ The kit turns a guide's content file into a PDF: HTML pages printed by a pinned 
 1. **First guide on this computer, or any command fails:** run `doctor.mjs`. If a line shows ✗, follow its → fix. If the fix is "run the install command", ask the user to run `npx github:martta-datalign/datalign-guide-skill` in a terminal; never install packages or browsers yourself.
 2. **Make the folder:** `new-guide.mjs "<folder>" --theme "<Theme>" --title "<Guide title>"`. Put it where the user keeps their work (ask once; suggest `~/Documents/Datalign guides/<guide name>`), never inside `~/.datalign-guide`, which the next update replaces.
 3. **Write `content.js`** from the approved copy (format below). Put pictures in `images/`.
-4. **Render:** `render.mjs "<folder>/guide.html" "<folder>/out/<short-name>"`.
-5. **Read the result.** The render prints every page's room ("OVER by" = content runs off the page) and the PDF check. Look at `out/<short-name>-sheet-1.png` (thumbnails) and every `-pNN.png` (page size), as the skill's Review section says.
+4. **Render a proof:** `render.mjs "<folder>/guide.html" "<folder>/out/proof/proof"`. Proofs are for you: they are overwritten every time and never handed over.
+5. **Read the result.** The render prints every page's room ("OVER by" = content runs off the page) and the PDF check. Look at `out/proof/proof-sheet-1.png` (thumbnails) and every `-pNN.png` (page size), as the skill's Review section says.
 6. **Fix and render again** until there is no OVER, no ✗ and the review is clean. Never shrink type or spacing to fit: the kit already splits and flows articles by the skill's render-and-fit rules.
-7. **Hand off** the PDF (`out/<short-name>.pdf`), the proposed lines (`GUIDE.PROPOSED`), where every picture came from, and the guide type you judged (skill, step 3).
+7. **Release it:** `render.mjs "<folder>/guide.html" --release "<what changed>"`. It renders the whole guide to `out/v<N>/<folder name>-v<N>.pdf` (N = one more than the highest version in `out/`), writes the version, date, kit version and note into the PDF's title and subject, and adds a row to `out/VERSIONS.md`. If any check fails, the release is deleted and not recorded. Never edit `VERSIONS.md` by hand, and never overwrite or delete a version.
+8. **Hand off** the version ("v3") and what changed since the previous one, the PDF (`out/v<N>/…-v<N>.pdf`), the proposed lines (`GUIDE.PROPOSED`), where every picture came from, and the guide type you judged (skill, step 3).
 
 ## Commands
 
@@ -18,7 +19,8 @@ The kit turns a guide's content file into a PDF: HTML pages printed by a pinned 
 |---|---|---|
 | `doctor.mjs [--quick]` | Checks Node, kit files, packages, browser, fonts, a sample render, the skill's install, Figma | something required fails |
 | `new-guide.mjs <folder> --theme "<Theme>" [--title "…"] [--force]` | Makes a guide folder: `guide.html`, `content.js` starter, `theme.css` (contrast-checked), `images/`, `out/`, `_kit/` | the folder isn't empty, or the theme fails a contrast check |
-| `render.mjs <guide.html> <outPrefix> [--pages 1,2] [--no-png] [--no-sheet] [--quiet]` | Writes the PDF, one PNG per page, contact sheets; prints room per page and the PDF check | a page overflows, a file is missing, a script errors, or the PDF check fails |
+| `render.mjs <guide.html> <outPrefix> [--pages 1,2] [--no-png] [--no-sheet] [--quiet]` | A proof: writes the PDF, one PNG per page, contact sheets; prints room per page and the PDF check |
+| `render.mjs <guide.html> --release "<what changed>"` | A numbered version for the user: `out/v<N>/`, recorded in the PDF and in `out/VERSIONS.md` | a page overflows, a file is missing, a script errors, or the PDF check fails |
 | `check-pdf.mjs <file.pdf>` | Fonts embedded and not Type 3; size under 10 MB | a check fails |
 | `cover-contrast.mjs <guide.html>` | City or company guide photo cover: contrast of black and white type against the photo behind each line | neither ink passes |
 | `palette.mjs "<Theme>" <5 stops> [--out theme.css]` | Works out a theme's colour roles and checks every pair (new-guide runs it for you) | — (prints FAIL and writes nothing) |
@@ -55,7 +57,7 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "topic", id, part?, headline, summary?, body: [ … ] }` | An article. `id` is unique (letters, digits, hyphens); `part` sets the running head; leave `part` out for front matter. `summary`: the article's one-line description when the copy's contents gives one; then the contents lists every article, with its summary, under its chapter |
 | `{ type: "statement", id, part?, text, by? }` | Question or statement page, 20 words or fewer; `by` is the attribution |
 | `{ type: "disclosures", title, paras: [ … ] }` | Disclosures, white on the theme's darkest colour |
-| `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ] }` | Back cover; `cols` are office columns, first line semibold |
+| `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ], qr? }` | Back cover; `cols` are office columns, first line semibold; `qr: true` adds the QR code to the Datalign form (skill, Pages: colour and place are the kit's) |
 
 ### A topic's `body`, in the content's own order
 

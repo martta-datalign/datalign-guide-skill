@@ -59,13 +59,14 @@ City guides and company guides use photographs you provide, so they don't need a
    and attach or paste the copy.
 3. **Answer its questions.** The agent asks:
    - which theme to use, unless you named one. It recommends three to five that suit the guide's subject and readers, says why for each, and links all 20 in [theme-palettes.md](skills/datalign-guide-pdf/references/theme-palettes.md);
+   - whether the back cover should carry the QR code to the Datalign form;
    - where to keep the guide's folder (it suggests `Documents/Datalign guides/<guide name>`);
    - for a city or company guide, the photographs (and, for a company with no clear home city, which city to show);
    - for a topic guide, only when it can't find an image tool: which one you have. With Figma, it also asks which team to use when you have Full seats on several.
 
    It decides for itself whether the copy is a city guide, a company guide or a topic guide, and tells you why.
 4. **Get the results.** The agent lays out the pages, renders the PDF, reviews every page and fixes what it finds. It then hands back:
-   - the PDF, in the guide folder's `out/` folder: under 10 MB so it can be emailed, with the fonts embedded for print;
+   - the PDF as a numbered version, for example `out/v3/<guide>-v3.pdf`, and what changed since the version before. Every version is kept, and `out/VERSIONS.md` lists them all with their dates. Each PDF is under 10 MB so it can be emailed, with the fonts embedded for print;
    - an image of every page, in the same folder;
    - the lines it had to propose, which need approval;
    - where every picture came from, or the prompts for the pictures still to make;

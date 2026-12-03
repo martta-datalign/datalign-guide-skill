@@ -21,6 +21,7 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
    - **Red near numbers** reads as a loss in a money guide.
    - **The series:** when you can see the user's other guides, avoid the theme of a recent guide for the same readers.
    Start from the "Reads as" and "Fits" columns in `references/theme-palettes.md`, but judge this guide, not its category. Never offer a theme marked "fails the kit". Then ask "Which Datalign theme should this guide use?" with three to five themes, the best first marked "(recommended)", each with one line on why it suits this guide ("Deep Ocean: calm and steady, and its blues sit with Seattle's water"), and link the full list. Never list themes in the file's order or pick them at random.
+   In the same message, ask: "Should the back cover carry the QR code to the Datalign form?" (design decision, December 2026). Yes → `qr: true` on the back page (Pages, "Back cover"). Ask every time: some guides go out where a QR code doesn't belong.
 3. **Images: judge the kind of guide yourself, from the content** (design decision, December 2026). Never ask the user whether it is a city or company guide, and never ask whether they want photographs or illustrations: the kind of guide decides, and you decide the kind.
    ```
    Who is the guide for?
@@ -73,7 +74,7 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
    Never cut copy, shrink type or tighten spacing to avoid a split; the white space is the look. A short last page (one paragraph and the sources) is the cost of keeping every word.
 9. **Check the file**: every font embedded as TrueType, never Type 3 (variable fonts embed as Type 3 and print badly), and the file under 10 MB so it can be emailed: `render.mjs` checks both after every render (`check-pdf.mjs` checks any PDF). Then check that contents links and page numbers land on the right pages and the whole button rectangle is clickable.
 10. **Review the proof** at two scales (Review). Write down each finding and what you changed. Never claim the review without having looked at every page.
-11. **Hand off**: the PDF, the list of proposed lines, and where every image came from, or, when the user had no image tool, the prompts still waiting for pictures.
+11. **Hand off a numbered version** (design decision, December 2026). Every PDF anyone receives is a release: `render.mjs <guide.html> --release "<what changed>"` writes `out/v<N>/<guide>-v<N>.pdf`, puts the version in the PDF's title and subject, and adds a row to `out/VERSIONS.md`. The renders of the fit loop go to `out/proof/` and are never handed over. Start the hand-off with the version and what changed since the one before ("v3: QR code on the back cover; v2 had none"). Never overwrite, rename or delete an earlier version, and when the user asks for a change, the answer is the next version. Then: the PDF, the list of proposed lines, and where every image came from, or, when the user had no image tool, the prompts still waiting for pictures.
 
 ## Sorting the content
 
@@ -109,6 +110,7 @@ Read the page before and after each page you set. Give each page one reading tas
 - **Primary action.** One filled button per page, only where the reader is ready to act: approved accent fill, white Work Sans Semibold text, a short action verb, at least 36 pt tall, the whole rectangle clickable. Place advisor matching after the reader has context, for example on the page that follows the checklist. Chapter navigation and sources stay text links.
 - **Disclosures.** The complete text, white type on the theme's darkest stop.
 - **Back cover.** The theme colour with a light, high-contrast button and the contact lines.
+- **QR code to the Datalign form** (back cover, when the user said yes in Process step 2). It opens https://match.datalignadvisory.com; the kit draws that one fixed code as vector squares, so never paste a picture of a QR code or make a new one. 90 pt square (1.25 in): smaller prints fail to scan. Its colour (design decision, December 2026) must reach 4.5:1 against the page behind it: WCAG asks 3:1 for graphics, but a camera has to read this one, and the back cover isn't always the same colour. Within that, it keeps the page balanced by adding no new colour: it takes the colour of what it sits beside (the button's fill, or the footer's ink in the corner), else the headline's ink, which always passes. The kit chooses and records the ratio; check it reads as one pair with its neighbour. It sits on the right rail beside the button, tops level, or, when that would come within 24 px of the text, in the bottom corner level with the footer's last line. If neither place is clear the render fails: tell the user rather than shrinking it. No caption: the button beside it already says where it leads.
 - **Running head and footer.** On reading pages: the Datalign logo in black on the left rail, the chapter name in gray at the right rail; the footer carries the page number only. The logo is pure black on white and pure white on dark.
 
 ## Exhibits
@@ -271,7 +273,7 @@ Render every page of the exported PDF. Open the page proofs in `references/image
 4. **Tables and charts.** Trace one comparison across a row, and each numeric heading down to its first and last value. Check one chart's scale and units.
 5. **Hierarchy.** On each page the reader meets the question, then the answer, then the detail.
 6. **Proof.** Every number, award, quote and survey result traces to the content with its citation. Never fill a slot with an invented figure, testimonial or logo; leave it empty and ask.
-7. **Links.** Contents links, page numbers, citations and the destination of the whole button rectangle.
+7. **Links.** Contents links, page numbers, citations and the destination of the whole button rectangle. With a QR code: ask the user to scan the proof on screen with their phone before the guide goes out (light-on-dark codes scan in phone cameras, but some older scanner apps read only dark-on-light).
 8. **Last look.** What here would make a designer suspect a machine made it? Fix it and look again.
 
 After any layout change, render and review the affected pages again. For a Figma review, give each page its own named, high-resolution proof, in reading order.

@@ -36,6 +36,51 @@ const K = (() => {
   };
 
   // a negative amount takes a true minus sign (−), not a hyphen; the content's figures are otherwise untouched
+  // the QR code to the Datalign form (design decision, December 2026): one fixed code, drawn as vector modules so it
+  // prints sharp and takes whatever colour contrasts with the back cover (fitBackQR)
+  const QR = {
+    url: "https://match.datalignadvisory.com",
+    rows: [
+      "111111101110001100111101101111111",
+      "100000101111010011000110101000001",
+      "101110101111101010000101101011101",
+      "101110100110000000000011101011101",
+      "101110100000101000000101001011101",
+      "100000101011010100111110001000001",
+      "111111101010101010101010101111111",
+      "000000001010011000101101100000000",
+      "001110101000110001000010111100111",
+      "011110011000110011001011011000101",
+      "100111110000101100110010000101110",
+      "101000011110110000111110111001110",
+      "111111101010001101101010110010011",
+      "110000001000101010100001001000101",
+      "100111101010000100010010110111010",
+      "111001001011010010101111011101101",
+      "110110100110110111110001010110000",
+      "010111011001000000110101101000011",
+      "011001100011000010111100001000110",
+      "001111010000100101100111110111110",
+      "111111101110010011110010100111001",
+      "101111011100111000011111001000101",
+      "100100111011000010001010100101110",
+      "100101000100101101100101000001100",
+      "101000101110110001001011111111010",
+      "000000001110000111110000100011001",
+      "111111100100101010101111101010110",
+      "100000100110001111011111100011111",
+      "101110101010100001010100111110011",
+      "101110101001001110101100010011001",
+      "101110101011000111010011011001000",
+      "100000100001111100100100001101100",
+      "111111100001011100100010100001010",
+    ],
+  };
+  const qrSvg = () => {
+    let d = "";
+    QR.rows.forEach((row, y) => row.replace(/1+/g, (run, x) => { d += `M${x} ${y}h${run.length}v1h-${run.length}z`; return run; }));
+    return `<svg viewBox="0 0 ${QR.rows.length} ${QR.rows.length}" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+  };
   const minus = (v) => String(v).replace(/^-(?=[$£€\d])/, "\u2212");
 
   /* ------------------------------ blocks ------------------------------ */
@@ -241,7 +286,8 @@ const K = (() => {
           <h2 class="r-display">${p.headline}</h2>
           ${p.text ? `<p class="r-body text1">${p.text}</p>` : ""}
           ${p.lines ? `<div class="r-body lines">${p.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
-          ${p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}
+          ${p.qr ? `<div class="bk-act">${p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}<a class="bk-qr" href="${QR.url}" aria-label="Open the Datalign form">${qrSvg()}</a></div>`
+            : p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}
         </div>
         ${p.cols ? `<div class="bk-cols">${p.colsIntro ? `<div class="ci">${p.colsIntro}</div>` : ""}${p.cols.map((c) => `<div>${c.map((l, i) => `<div class="${i ? "" : "semi"}">${l}</div>`).join("")}</div>`).join("")}</div>` : ""}
         ${p.foot ? `<div class="bk-foot">${p.foot.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}` });
@@ -285,6 +331,53 @@ const K = (() => {
       img.style.height = `${pg.height - top}px`; img.style.objectFit = "cover";
     });
   }
+  // the QR code brings no new colour (design decision, December 2026): it takes the colour of what it sits beside (the
+  // button's fill, or in the corner the footer's ink) when that reaches 4.5:1 on the page, so the page stays balanced;
+  // otherwise the headline's ink, which always does. 4.5:1, not WCAG's 3:1 for graphics: a camera has to read it.
+  // It sits beside the button, tops level; if it would come within 24px of any text there, it moves
+  // to the bottom corner, level with the footer's last line, and the footer narrows to clear it. Never closer than 24px
+  // to a line of the headline or text, or to the footer or columns block.
+  function fitBackQR() {
+    const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const textBoxes = (pg) => {
+      const out = [];
+      pg.querySelectorAll(".bk .btn, .logo, .site").forEach((el) => out.push(el.getBoundingClientRect()));
+      // headline and text by their lines; the columns and the footer as one block each, since the eye reads them as one
+      pg.querySelectorAll(".bk .r-display, .bk .r-body, .bk-cols, .bk-foot").forEach((el) => {
+        const lines = [];
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(walk.currentNode); lines.push(...[...r.getClientRects()].filter((b) => b.width)); }
+        if (!lines.length) return;
+        if (!el.matches(".bk-cols, .bk-foot")) { out.push(...lines); return; }
+        out.push({ left: Math.min(...lines.map((b) => b.left)), right: Math.max(...lines.map((b) => b.right)), top: Math.min(...lines.map((b) => b.top)), bottom: Math.max(...lines.map((b) => b.bottom)), width: 1, height: 1 });
+      });
+      return out.filter((b) => b.width && b.height);
+    };
+    document.querySelectorAll(".bk-qr").forEach((qr) => {
+      const pg = qr.closest(".page");
+      const clear = () => { const q = qr.getBoundingClientRect(); return textBoxes(pg).every((b) => q.left >= b.right + 24 || q.right <= b.left - 24 || q.top >= b.bottom + 24 || q.bottom <= b.top - 24); };
+      let low = false;
+      if (!clear()) {
+        low = true;
+        pg.classList.add("qr-low");
+        const P = pg.getBoundingClientRect(), bk = qr.closest(".bk").getBoundingClientRect();
+        Object.assign(qr.style, { position: "absolute", right: "0", top: `${P.bottom - 44 - qr.offsetHeight - bk.top}px` });
+        if (!clear()) console.error("Back cover: the QR code has no place 24px clear of the text, beside the button or in the bottom corner. Tell the user, and ask whether to leave it out");
+      }
+      const rgbOf = (c) => { const m = String(c).match(/[\d.]+/g); return m && !(m.length > 3 && Number(m[3]) === 0) ? m.slice(0, 3).map(Number) : null; };
+      const bg = lum(rgbOf(getComputedStyle(pg).backgroundColor) || [255, 255, 255]);
+      const ratio = (c) => { const l = lum(c); return (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05); };
+      const btn = pg.querySelector(".bk .btn"), foot = pg.querySelector(".bk-foot"), head = pg.querySelector(".bk .r-display");
+      const options = [
+        low ? foot && rgbOf(getComputedStyle(foot).color) : btn && rgbOf(getComputedStyle(btn).backgroundColor),
+        head && rgbOf(getComputedStyle(head).color),
+        [255, 255, 255], [0, 0, 0],
+      ].filter(Boolean);
+      const pick = options.find((c) => ratio(c) >= 4.5) || options.sort((a, b) => ratio(b) - ratio(a))[0];
+      qr.style.color = `rgb(${pick.join(",")})`;
+      qr.dataset.contrast = ratio(pick).toFixed(2);
+    });
+  }
   function fitOpenerArt() {
     document.querySelectorAll(".op4 .band").forEach((band) => {
       const pg = band.closest(".page").getBoundingClientRect();
@@ -319,6 +412,7 @@ const K = (() => {
       holdExhibits();
       fitOpenerArt();
       fitCoverArt();
+      fitBackQR();
       document.querySelectorAll("[data-anchor]").forEach((el) => { ids[el.dataset.anchor] = Number(el.closest(".page").dataset.page); });
     };
     render();

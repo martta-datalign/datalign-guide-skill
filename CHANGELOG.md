@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0, December 2026
+
+- Versions: every PDF handed to anyone is a numbered release, `render.mjs <guide.html> --release "<what changed>"`. It goes to `out/v<N>/`, carries its version, date, kit version and note in the PDF's title and subject, and is listed in `out/VERSIONS.md`. A release that fails a check is deleted and not recorded; earlier versions are never touched. Proofs go to `out/proof/`. The hand-off starts with the version and what changed.
+- QR code: the agent asks every time whether the back cover should carry the QR code to the Datalign form. `qr: true` on the back page draws that fixed code as vector squares, 90 pt, in the colour of what it sits beside (the button, or the footer in the corner) when that reaches 4.5:1 on the page, else in the headline's colour: no new colour on the page, and always readable by a camera. It sits beside the button, or in the bottom corner when the text leaves no room; the render fails rather than letting it touch the text.
+
 ## 0.5.0, December 2026
 
 - Links: every link in the text is underlined (body copy, notes, sources, disclosures, page cross-references). Contents entries, "In this chapter" rows and buttons stay without an underline.
