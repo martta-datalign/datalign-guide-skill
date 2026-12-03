@@ -26,9 +26,15 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
    │     Never search the web for photos yourself: you cannot know their licence.
    └── No: a topic guide (retirement, high net worth, pensions, financial wellness), including one
          that only mentions a city in an example → generated illustrations.
-         Figma MCP connected → generate them yourself (Images, "Generating in Figma").
-         Not connected, but you have an image generation tool of your own → use it with the same prompt.
-         Neither → give the user one ready-to-paste ChatGPT prompt per image and ask for the results back.
+         Take the first source that works (design decision, December 2026):
+         1. You are GPT (in Codex or ChatGPT) with your own image tool → use it. Only GPT: any other
+            model's own pictures came out far worse, and you never draw illustrations in code.
+         2. Otherwise Figma (its images come from GPT's model too): connected → generate there
+            (Images, "Generating in Figma"); the user has Figma but it isn't connected → ask them
+            to connect it (README, "Illustrations for topic guides") and wait.
+         3. The user has no Figma → recommend Pencil (pen.dev) and generate with its image tool once
+            it is connected (Images, "Generating in Pencil").
+         4. Only if none of these works → give the user one ready-to-paste ChatGPT prompt per image.
    ```
    State your judgement in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"), so a wrong call is easy to spot. Then follow "Images".
 4. **Sort the content** into page types (Sorting the content).
@@ -183,7 +189,7 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
    - Never: storms, rain, fog, bare winter trees, dead or wilting plants, ruins, abandoned or broken things, closed gates, dead ends, cliff edges, falling or sinking, a hunched or crying figure.
    - Placing: on a dark cover the daylight picture starts 48 pt below the cover's words and runs to the bottom with a hard edge. On an opener, fade the picture's top 30 pt into the field (`GUIDE.openerArtFade`) only when it was briefed with a flat field-coloured sky or wall; a picture with detail at its top (chairs, a wall, trees) keeps a hard edge, because a fade over detail reads as fog.
 
-**Generating illustrations (topic guides).** Generate them in Figma when the Figma MCP is connected (below), or with your own image tool if you have one. Otherwise give the user one prompt per image, built from the brief, to run in ChatGPT:
+**Generating illustrations (topic guides).** Follow the order in Process step 3: GPT's own image tool, then Figma, then Pencil, and prompts for ChatGPT only when none of them works. Before writing a prompt, open the style references (`references/images.md`); GPT's tool and any tool that accepts reference images gets one or two of them as style references, never as the subject. Every source gets the same prompt, built from the brief:
 
 > Editorial illustration, wide, [cover: for the bottom of the cover, about 1.6 : 1 / chapter opener: 612 × 350 pt, for a bottom bleed]. Subject: [subject from the brief, and what to leave out]. Mood: positive and hopeful, calm and grounded in everyday life; clear daylight. One strong shape. The sky across the top quarter is flat [cover: clear daylight blue / opener: the opener field colour] with no detail [opener: so it blends into the page above]. Style: soft, flat gouache shapes with a gentle paper grain, like a quiet picture-book spread; few elements, large calm areas, clean silhouettes, no outlines, no small detail, no photographic lighting. Colours by material: sky, water, paper, stone and wood keep their natural colours; carry the theme ([theme name]: [its 5 hex stops]) through recognisable objects and details; the deepest shadows use [the theme's darkest stop]. People only small and at a distance, no recognisable faces. No storms, rain, fog, bare trees, broken or abandoned things, dead ends. No text, logos, money, coins, charts or piggy banks.
 
@@ -193,6 +199,8 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 - A chapter opener whose text runs long gets a shorter band (the kit crops the picture around its middle). Brief that picture with the subject in the middle third of its height.
 
 **Generating in Figma**, when the Figma MCP is connected: create a new draft design file on the team the user picks (its AI credits pay for every image), then `generate_image` with model `gpt-image-2.5-sunburst`, one call per image. A call can time out while the image is still made: list the file's frames before generating again, and fetch a finished frame with `download_assets`. Download every image at once (the links expire in 7 days), keep the PNG, place a JPEG at quality 90 (a guide with five PNGs weighed 11.7 MB, with JPEGs 2.2 MB). The output is 1536 px wide: fine on screen, soft in print, so say so in the hand-off. A Free Weave plan cannot run the GPT image models.
+
+**Generating in Pencil**, when the user has no Figma: recommend Pencil (pen.dev), an AI design tool that connects to Claude Code and Codex through MCP. Setup: Node 22.19 or later, `npm install -g @pen.dev/cli`, then in Pencil's Settings → MCP turn on the user's agent, restart the agent and check that `pencil` is listed (`/mcp` in Claude Code). Generate with its image tool and the same prompt. If the connected Pencil offers no image tool, fall back to prompts for ChatGPT and say so in the hand-off.
 
 **Photographs (city guides).** A city guide shows the real city in photographs, on the cover and the chapter openers, and the user provides every one of them; topic guides use generated illustrations.
 - Source: ask where each photo comes from before using it. The user's own or commissioned photos, or a licence from a library (Unsplash, Unsplash+, Adobe Stock): allowed. Pinterest, Google Images or any other website: never, because those photos belong to someone else and give no right to reuse. Credit every photo on the disclosures page ("Photography: <photographer> / Unsplash").
@@ -214,7 +222,7 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 
 **Review every image before placing it.**
 - **Subject:** a reader who sees the opener before its title can guess the chapter, or sees why the picture belongs once they read it.
-- **Hope:** look at the picture without its title and ask whether it feels like a good day. If it feels lonely, late, cold, stuck or sad, re-brief it, however well it fits the chapter.
+- **Hope:** look at the picture without its title and ask whether it feels like a good day. If it feels lonely, late, cold, stuck or sad, re-brief it, however well it fits the chapter. Before judging, open the three rejected images in `references/images.md`: each looked fine at first.
 - **Crop:** place the actual image in its frame and keep the details that explain the chapter; reframe approved art rather than cropping its meaning off.
 - **Cover at thumbnail size:** the title reads first. If the illustration pulls the eye first, remove competing objects and busy, high-contrast detail before touching the type.
 - **Opener at thumbnail size:** the subject reads and belongs to the chapter. At page size: the full headline has contrast, the grain survives, the edges crop cleanly.
@@ -223,7 +231,7 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 
 ## Review
 
-Render every page of the exported PDF.
+Render every page of the exported PDF. Open the page proofs in `references/images.md` first: they show a correct cover, opener, article, "Take action" list and back cover.
 
 **At thumbnail size**, read consecutive pages: the transitions between chapters, the rhythm of quiet and dense pages, white reading pages against the chapter colours, one main use of colour per page.
 

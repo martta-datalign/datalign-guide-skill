@@ -56,18 +56,17 @@ const agents = [["Claude Code", ".claude"], ["Codex", ".codex"], ["Cursor", ".cu
 if (agents.length) ok(`Skill installed for: ${agents.map(([n]) => n).join(", ")}`);
 else bad("The skill isn't installed for any agent", `Run: ${INSTALL}`);
 
-// Figma is optional: topic guides generate their illustrations there, or fall back to prompts for ChatGPT
+// Topic-guide illustrations come from GPT's image model: Codex uses its own tool; Claude Code uses Figma, or Pencil without Figma
 let claudeFigma = false, codexFigma = false;
 try { claudeFigma = /"[^"]*figma[^"]*"\s*:\s*\{/i.test(fs.readFileSync(path.join(HOME, ".claude.json"), "utf8")); } catch {}
 try { codexFigma = /\[mcp_servers\.[^\]]*figma[^\]]*\]/i.test(fs.readFileSync(path.join(HOME, ".codex", "config.toml"), "utf8")); } catch {}
 if (fs.existsSync(path.join(HOME, ".claude"))) {
   if (claudeFigma) ok("Figma is set up for Claude Code (sign in once with /mcp if you haven't)");
-  else note("Figma isn't set up for Claude Code: illustrations will come as ChatGPT prompts instead",
-    "To generate them in Figma: claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user, then in Claude Code type /mcp, choose figma and sign in.");
+  else note("Figma isn't connected for Claude Code: topic guides need it for their illustrations",
+    "Connect it: claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user, then in Claude Code type /mcp, choose figma and sign in. No Figma account: install Pencil (pen.dev) instead, see the README.");
 }
 if (fs.existsSync(path.join(HOME, ".codex"))) {
-  if (codexFigma) ok("Figma is set up for Codex");
-  else note("Figma isn't set up for Codex: illustrations will come from Codex's own image tool if it has one, or as ChatGPT prompts");
+  ok("Codex makes topic-guide illustrations with GPT's own image tool: no Figma needed");
 }
 
 console.log(failed ? "\nSomething needs fixing before the first guide (see ✗ above)." : "\nReady to make guides.");

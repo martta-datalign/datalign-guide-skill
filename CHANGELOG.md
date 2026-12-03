@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0, December 2026
+
+- Topic-guide illustrations come only from GPT's image model: GPT's own tool in Codex or ChatGPT, otherwise Figma (which uses GPT's model), otherwise Pencil (pen.dev) for people without Figma, and ready-to-paste ChatGPT prompts only when none of these works. Other models' own pictures were far worse.
+- Reference images (`references/images.md`): three style references for prompts, three rejected images with the reason each was rejected, and five page proofs of a correct cover, opener, article, "Take action" list and back cover.
+- Sample guide: a real cover illustration, and the opener's flat top now fades into the page as the rules say.
+- README: "Connect Figma" is now "Illustrations for topic guides", with the Pencil steps.
+
 ## 0.1.1, December 2026
 
 - Installer: installing from GitHub copied no kit files, because the package itself sits inside a `node_modules` folder. Fixed.

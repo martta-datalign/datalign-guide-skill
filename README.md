@@ -19,12 +19,16 @@ The installer:
 3. installs the skill for every agent it finds on your computer (`~/.claude/skills`, `~/.codex/skills`, `~/.cursor/skills`);
 4. renders a sample guide to check everything works, and tells you whether Figma is connected.
 
-### Connect Figma (topic guides)
+### Illustrations for topic guides
 
-Topic guides use generated illustrations. With Figma connected, the agent generates them itself in a new draft file on your Figma team (it uses that team's AI credits). Without Figma, it gives you ready-to-paste prompts for ChatGPT instead.
+Topic guides use generated illustrations, always from GPT's image model:
+- **Codex** makes them with GPT's own image tool. Nothing to set up.
+- **Claude Code** generates them in **Figma** (Figma's image generation uses GPT's model), in a new draft file on your Figma team, using that team's AI credits. Connect Figma once:
+  1. In Terminal: `claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user`
+  2. In Claude Code, type `/mcp`, choose **figma** and sign in.
+- **No Figma account?** Install **Pencil** (pen.dev) instead: it needs Node 22.19 or later. Run `npm install -g @pen.dev/cli`, turn on your agent in Pencil's Settings → MCP, then restart the agent.
 
-- **Claude Code:** in Terminal run `claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user`, then in Claude Code type `/mcp`, choose **figma** and sign in.
-- **Codex:** add Figma's MCP server (`https://mcp.figma.com/mcp`) in Codex's MCP settings and sign in.
+If none of these works, the agent gives you ready-to-paste prompts for ChatGPT.
 
 City guides use photographs you provide, so they don't need Figma.
 
@@ -58,7 +62,7 @@ Your guide folders are never touched. Each guide keeps a copy of the kit it was 
 ## For maintainers
 
 ```
-skills/datalign-guide-pdf/   SKILL.md and references/ (kit.md documents the content file and commands)
+skills/datalign-guide-pdf/   SKILL.md and references/ (kit.md documents the content file and commands; images.md indexes the reference pictures in images/)
 kit/                         renderer (v4.css, kit4.js, logo.js), fonts and their OFL licences, themes.json, tools/, templates/, examples/sample
 bin/install.mjs              the npx installer
 tests/regression.mjs         renders the sample guide and compares every page with tests/baseline.json

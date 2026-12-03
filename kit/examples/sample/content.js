@@ -1,12 +1,15 @@
 /* Sample guide: the installer renders it to check that the kit works on this computer.
-   SAMPLE COPY ONLY, written for the check: not approved copy, not financial advice. The opener picture was generated in
-   Figma for Datalign. Expected result: 7 pages, nothing overflowing, all fonts embedded as TrueType. */
+   SAMPLE COPY ONLY, written for the check: not approved copy, not financial advice. The cover and opener pictures were
+   generated in Figma for Datalign. Expected result: 7 pages, nothing overflowing, all fonts embedded as TrueType. */
 
 const GUIDE = {
   series: "The Datalign Financial Guide",
   title: "Sample guide",
   coverTitle: "Sample guide",
   subtitle: "A short guide the installer renders to check that the kit works",
+  coverArt4: "images/cover.jpg",
+  coverArtEdge: "hard",
+  openerArtFade: true,   // the opener's art was briefed with a flat field-coloured top
   parts: [
     { n: 1, title: "Start an emergency fund", desc: "How a small monthly amount becomes a cushion for surprises.",
       art4: { src: "images/opener.jpg" } },
