@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0, December 2026
+
+- Links: every link in the text is underlined (body copy, notes, sources, disclosures, page cross-references). Contents entries, "In this chapter" rows and buttons stay without an underline.
+- Company guides: a guide for one company's employees looks like a city guide, set in the city where they work (a company headquartered in Seattle gets Seattle), with real photographs from the user. The photographs show the city, never the company's offices, logo or products. The agent judges the kind of guide itself and asks only when a company has no clear home city.
+- Themes: the agent recommends three to five themes chosen for the guide's subject, reader and pictures, the best first, each with its reason, instead of a fixed list. `theme-palettes.md` gains what each theme reads as, what it fits, and which three fail the kit's contrast checks (never offered).
+
 ## 0.4.0, December 2026
 
 Topic-guide illustrations: the agent finds the image tool itself and asks only when it finds none.

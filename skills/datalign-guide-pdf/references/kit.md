@@ -20,7 +20,7 @@ The kit turns a guide's content file into a PDF: HTML pages printed by a pinned 
 | `new-guide.mjs <folder> --theme "<Theme>" [--title "…"] [--force]` | Makes a guide folder: `guide.html`, `content.js` starter, `theme.css` (contrast-checked), `images/`, `out/`, `_kit/` | the folder isn't empty, or the theme fails a contrast check |
 | `render.mjs <guide.html> <outPrefix> [--pages 1,2] [--no-png] [--no-sheet] [--quiet]` | Writes the PDF, one PNG per page, contact sheets; prints room per page and the PDF check | a page overflows, a file is missing, a script errors, or the PDF check fails |
 | `check-pdf.mjs <file.pdf>` | Fonts embedded and not Type 3; size under 10 MB | a check fails |
-| `cover-contrast.mjs <guide.html>` | City guide photo cover: contrast of black and white type against the photo behind each line | neither ink passes |
+| `cover-contrast.mjs <guide.html>` | City or company guide photo cover: contrast of black and white type against the photo behind each line | neither ink passes |
 | `palette.mjs "<Theme>" <5 stops> [--out theme.css]` | Works out a theme's colour roles and checks every pair (new-guide runs it for you) | — (prints FAIL and writes nothing) |
 
 Themes: the 20 names in `references/theme-palettes.md` (case doesn't matter).
@@ -38,7 +38,7 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `series`, `title`, `coverTitle`, `subtitle` | Cover label, guide name, cover title, cover lead |
 | `ctaLabel`, `ctaUrl` | Cover button, only when the copy has one |
 | `coverArt4`, `coverArtEdge: "hard"` | Topic guide: illustration below the dark cover, starting 64 px under the words, clean top edge |
-| `coverPhoto: { src, pos, ink }` | City guide: full-bleed photo; `pos` is a CSS object-position ("center top"); `ink: "light"` for white type on a deep sky. Run `cover-contrast.mjs` |
+| `coverPhoto: { src, pos, ink }` | City or company guide: full-bleed photo; `pos` is a CSS object-position ("center top"); `ink: "light"` for white type on a deep sky. Run `cover-contrast.mjs` |
 | `coverMeta` | The copy's edition or date line ("U.S. edition / December 2026"), upper right on the cover, opposite the logo |
 | `openerArtFade: true` | Fade opener pictures into the field; only for art briefed with a flat field-coloured top |
 | `contentsTitle`, `contentsLead` | The contents page's own heading ("Table of contents") and introduction, when the copy has them |
