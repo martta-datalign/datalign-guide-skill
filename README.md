@@ -13,7 +13,7 @@ It runs inside an AI agent on your computer: **Claude Code** (the Code tab in th
 | A Mac | Windows should work (use PowerShell instead of Terminal), but it hasn't been tested yet |
 | Node.js 18 or later | Check in Terminal with `node -v`. If it's missing or older, install the LTS version from [nodejs.org](https://nodejs.org) |
 | Claude Code, Codex or Cursor | Installed and signed in |
-| Figma, for illustrations in Claude Code | A Figma team where you have a Full seat. See [Illustrations](#illustrations-for-topic-guides) |
+| An image tool, for topic guides (optional) | Codex, Figma (with a Full seat) or Pencil. Without one, you get a prompt for every picture to make in ChatGPT. See [Illustrations](#illustrations-for-topic-guides) |
 
 ## Install
 
@@ -38,14 +38,14 @@ The installer:
 
 ### Illustrations for topic guides
 
-Topic guides (retirement, pensions, financial wellness, …) get generated illustrations, always from GPT's image model:
-- **Codex** makes them with GPT's own image tool. Nothing to set up.
-- **Claude Code** makes them in **Figma**, whose image generation uses GPT's model. The agent creates a new draft file on a Figma team you choose, and the pictures use that team's AI credits, so pick a team where you have a Full seat (a View seat can't create files, and a free plan can't use the GPT image models). Connect Figma once:
-  1. In Terminal: `claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user`
-  2. In Claude Code, type `/mcp`, choose **figma** and sign in.
-- **No Figma account?** Install **Pencil** (pen.dev) instead. It needs Node 22.19 or later: run `npm install -g @pen.dev/cli`, turn on your agent in Pencil's Settings → MCP, then restart the agent.
+Topic guides (retirement, pensions, financial wellness, …) get generated illustrations, always from GPT's image model. The agent looks for an image tool on your computer and uses the first one it finds:
+1. **Codex**: GPT's own image tool. Nothing to set up.
+2. **Figma**, connected to your agent. Its image generation uses GPT's model. The agent creates a new draft file on a Figma team where you have a Full seat, and the pictures use that team's AI credits (a View seat can't create files, and a free plan can't use the GPT image models). To connect it to Claude Code:
+   1. In Terminal: `claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user`
+   2. In Claude Code, type `/mcp`, choose **figma** and sign in.
+3. **Pencil** (pen.dev), connected to your agent. It needs Node 22.19 or later: run `npm install -g @pen.dev/cli`, turn on your agent in Pencil's Settings → MCP, then restart the agent.
 
-If none of these works, the agent gives you a ready-to-paste prompt for each picture, to generate in ChatGPT.
+If it finds none, it asks what you have. With no image tool at all, there's nothing to install: the agent gives you a ready-to-paste prompt for every picture, also saved in `images/prompts.md` in the guide folder. Make the pictures in ChatGPT, send them back, and the agent checks and places them.
 
 City guides use photographs you provide, so they don't need any of this.
 
@@ -60,14 +60,15 @@ City guides use photographs you provide, so they don't need any of this.
 3. **Answer its questions.** The agent asks:
    - which theme to use, unless you named one. There are 20, listed in [theme-palettes.md](skills/datalign-guide-pdf/references/theme-palettes.md);
    - where to keep the guide's folder (it suggests `Documents/Datalign guides/<guide name>`);
-   - for a city guide, the photographs; for a topic guide in Claude Code, which Figma team to generate the illustrations in.
+   - for a city guide, the photographs;
+   - for a topic guide, only when it can't find an image tool: which one you have. With Figma, it also asks which team to use when you have Full seats on several.
 
    It decides for itself whether the copy is a city guide or a topic guide, and tells you why.
 4. **Get the results.** The agent lays out the pages, renders the PDF, reviews every page and fixes what it finds. It then hands back:
    - the PDF, in the guide folder's `out/` folder: under 10 MB so it can be emailed, with the fonts embedded for print;
    - an image of every page, in the same folder;
    - the lines it had to propose, which need approval;
-   - where every picture came from;
+   - where every picture came from, or the prompts for the pictures still to make;
    - anything the copy was missing, such as back-cover text or contact details.
 5. **Ask for changes in plain words**, for example "use the Peacock theme instead" or "try a different picture for chapter 2".
 
@@ -94,7 +95,7 @@ Run the update now and then: new versions bring fixes and new rules ([CHANGELOG.
 | `npx` says the repository isn't found | Check the command is exactly `npx github:martta-datalign/datalign-guide-skill` |
 | "The browser didn't start" | Run the install command again. On a network that blocks the browser download, install Google Chrome: the installer falls back to it |
 | The agent doesn't seem to know the skill | Start a new Claude Code or Codex session after installing |
-| No illustrations, or "Figma isn't connected" | Connect Figma (see [Illustrations](#illustrations-for-topic-guides)), then start a new session |
+| No illustrations, only prompts | The agent found no image tool. Make the pictures from the prompts in `images/prompts.md`, or connect Figma or Pencil (see [Illustrations](#illustrations-for-topic-guides)) and start a new session |
 | Figma refuses to generate images | Choose a Figma team where you have a Full seat and AI credits |
 | Anything else | Run the `--check` command and send its output to the design team, who maintain the skill |
 

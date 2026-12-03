@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0, December 2026
+
+Topic-guide illustrations: the agent finds the image tool itself and asks only when it finds none.
+- It checks, in order, for GPT's own image tool (Codex or ChatGPT), a connected Figma, then a connected Pencil, uses the first it finds and says which.
+- With none connected, it asks what the user has. With no image tool at all, it no longer suggests installing one: it writes a prompt for every picture (where it goes, the brief, the prompt, the shape, the file name to save) to `images/prompts.md` and in its reply, renders the proof without pictures meanwhile, and reviews each picture before placing it.
+- Figma: one team with a Full seat is used without asking; with several, the agent asks which.
+- README and `doctor`: an image tool is optional; without one, topic guides come with prompts.
+
 ## 0.3.0, December 2026
 
 Slots for copy the kit couldn't hold before, found on a test guide:
