@@ -22,6 +22,11 @@ const K = (() => {
   // the lead: the content's first paragraph(s), as written
   const lede = (l) => !l ? "" : (Array.isArray(l) ? l : [l]).map((x, i) => `<p class="r-body measure ${i ? "" : "lead"}">${x}</p>`).join("");
   const takeaway = (t) => !t ? "" : `<p class="r-body measure takeaway">${t.lead}${t.rest ? ` ${t.rest}` : ""}</p>`;
+  // the copy's edition or date line ("U.S. edition / December 2026"): upper right on the cover, opposite the logo
+  const coverMeta = () => G.coverMeta ? `<span class="cv-meta">${G.coverMeta}</span>` : "";
+  // a page cross-reference in the copy ("page 5") is written [[page:<id>]]: it becomes the real page number, linked,
+  // because pages move when articles split (worked out on the second build pass, when every id has its page)
+  const refs = (html) => String(html).replace(/\[\[page:([\w-]+)\]\]/g, (m, id) => `<a class="pref" href="#pg-${ids[id] || 0}">${ids[id] || "?"}</a>`);
   const cta = (c) => c ? `<p class="r-body measure takeaway"><a class="semi" href="${G.ctaUrl}">${c}</a></p>` : "";
 
   // a question page: Bricolage for six words or fewer; a quotation or a longer question in Work Sans Semibold
@@ -50,6 +55,8 @@ const K = (() => {
     // columns of items under a numbered heading (a framework laid out step by step); no row rules, because rows do not line up in meaning
     columns: (b) => `<div class="cols3">${b.cols.map((c) => `<div class="col"><div class="col-k r-label">${c.k}</div><div class="col-t">${c.title}</div>${c.items.map((it) => `<div class="ci"><div class="ci-h">${it.h}</div>${(it.bullets || []).map((x) => `<div class="ci-b">${x}</div>`).join("")}</div>`).join("")}</div>`).join("")}</div>`,
     callout: (b) => `<p class="callout measure">${b.text}</p>`,
+    // a note that qualifies the paragraph above it (a model's assumptions), in the notes style
+    note: (b) => `<p class="r-note measure">${refs(b.text)}</p>`,
     // a subhead inside an article (the content's own third-level heading)
     sub: (b) => `<h3 class="r-body sub measure">${b.text}</h3>`,
     // "Take action": the content's label, then boxes to tick, each with its bold first sentence
@@ -106,7 +113,7 @@ const K = (() => {
         const ph = G.coverPhoto;
         shell({ id: "cover", cls: `cover photo${ph.ink === "light" ? " light" : ""}`, folio: "none", inner: `
           <img class="cv-photo" src="${ph.src}" alt="" style="${ph.pos ? `object-position:${ph.pos}` : ""}">
-          ${logo()}
+          ${logo()}${coverMeta()}
           <div class="cv">
             <div class="series r-label">${G.series}</div>
             <h1 class="r-cover">${G.coverTitle}</h1>
@@ -116,7 +123,7 @@ const K = (() => {
         return;
       }
       shell({ id: "cover", cls: "cover", folio: "none", inner: `
-        ${logo()}
+        ${logo()}${coverMeta()}
         <div class="cv">
           <div class="series r-label">${G.series}</div>
           <h1 class="r-cover">${G.coverTitle}</h1>
@@ -126,9 +133,18 @@ const K = (() => {
         ${G.coverArt4 ? `<img class="cv-art${G.coverArtEdge === "hard" ? " hard" : ""}" src="${G.coverArt4}" alt="">` : ""}` });
     },
     contents() {
+      // when the copy gives each article its own one-line summary (a topic's `summary`), the contents lists the articles
+      // under their chapter; otherwise each chapter with its summary (`desc`) and its page range
+      const href = (pt) => `#pg-${ids[`part${pt.n}`] || pt.first() || 1}`;
+      const byArticle = G.sequence.some((it) => it.type === "topic" && it.summary);
+      const toc = byArticle
+        ? G.parts.map((pt) => `<div class="toc-p"><a class="toc-ph r-label" href="${href(pt)}">${pt.label || `Part ${pt.n}`}&ensp;/&ensp;${pt.title}</a>${
+          G.sequence.filter((it) => it.type === "topic" && it.part === pt.n).map((it) => `<div class="toc-r toc-a"><div><a class="nm" href="#pg-${ids[it.id] || 1}">${it.headline}</a>${it.summary ? `<p class="r-small sm">${it.summary}</p>` : ""}</div><span class="pg">${pad(ids[it.id] || 0)}</span></div>`).join("")}</div>`).join("")
+        : G.parts.map((pt) => `<div class="toc-r"><div><a class="nm" href="${href(pt)}">${pt.label ? `${pt.label}: ` : ""}${pt.title}</a>${pt.desc ? `<p class="r-body sm">${pt.desc}</p>` : ""}</div><span class="pg">${pt.pages()}</span></div>`).join("");
       shell({ id: "contents", inner: `<div class="body">
-          <h2 class="r-head">Contents</h2>
-          <div class="toc">${G.parts.map((pt) => `<div class="toc-r"><div><a class="nm" href="#pg-${ids[`part${pt.n}`] || pt.first() || 1}">${pt.label ? `${pt.label}: ` : ""}${pt.title}</a>${pt.desc ? `<p class="r-body sm">${pt.desc}</p>` : ""}</div><span class="pg">${pt.pages()}</span></div>`).join("")}</div>
+          <h2 class="r-head">${G.contentsTitle || "Contents"}</h2>
+          ${G.contentsLead ? `<p class="r-body measure lead">${G.contentsLead}</p>` : ""}
+          <div class="toc">${toc}</div>
         </div>` });
     },
     opener(pt) {
@@ -163,9 +179,11 @@ const K = (() => {
           if (typeof it === "string") {
             // a paragraph that introduces what follows (it ends with a colon) never ends a page
             const kn = /:$/.test(it.replace(/<[^>]+>/g, "").trim()) ? " kn" : "";
-            add(`<p class="r-body measure${firstPara ? " lead" : ""}${kn}">${it}</p>`, bi); firstPara = false; return;
+            add(`<p class="r-body measure${firstPara ? " lead" : ""}${kn}">${refs(it)}</p>`, bi); firstPara = false; return;
           }
           if (it.type === "exhibit") { exhibitPieces2(it).forEach((x) => add(x, bi)); return; }
+          // a note qualifies the paragraph above it: that paragraph never ends a page, so the two always share one
+          if (it.type === "note" && out.length > 1) out[out.length - 1] = out[out.length - 1].replace(/class="([^"]*)"/, (m, c) => (/\bkn\b/.test(c) ? m : `class="${c} kn"`));
           // sources normally sit at the foot of the page; when another article runs on below, they stay with their own text
           if (it.type === "sources") {
             // a source note never sits alone on a page: whatever comes before it moves overleaf with it
@@ -247,6 +265,19 @@ const K = (() => {
 
   // an opener whose text runs into the art band keeps its words and gets a shorter band: the band starts 24 pt below the
   // text and the picture is cropped around its middle (brief long-chapter art with the subject in the middle third)
+  // a title never breaks a hyphenated compound at its hyphen: "up-" / "and-comers" reads as two words
+  function keepCompounds() {
+    document.querySelectorAll(".r-cover, .r-display, .r-head, .r-quote").forEach((el) => {
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walk.nextNode()) if (/\w-\w/.test(walk.currentNode.nodeValue)) nodes.push(walk.currentNode);
+      nodes.forEach((t) => {
+        const span = document.createElement("span");
+        span.innerHTML = t.nodeValue.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/[\w’']+(?:-[\w’']+)+/g, (w) => `<span class="nw">${w}</span>`);
+        t.replaceWith(...span.childNodes);
+      });
+    });
+  }
   function fitCoverArt() {
     document.querySelectorAll(".cover .cv-art.hard").forEach((img) => {
       const pg = img.closest(".page").getBoundingClientRect();
@@ -284,6 +315,7 @@ const K = (() => {
         G.sequence.forEach((item) => (item.type === "opener" ? P.opener(G.parts.find((x) => x.n === item.part)) : P[item.type](item)));
       }
       document.getElementById("doc").innerHTML = pages.join("");
+      keepCompounds();
       holdExhibits();
       fitOpenerArt();
       fitCoverArt();

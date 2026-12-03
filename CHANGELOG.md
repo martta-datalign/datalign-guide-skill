@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0, December 2026
+
+Slots for copy the kit couldn't hold before, found on a test guide:
+- Contents: `contentsTitle` and `contentsLead`; a topic's `summary` lists every article with its summary under its chapter.
+- Cover: `coverMeta`, the copy's edition or date line, upper right opposite the logo.
+- Body block `note`: a note under the paragraph it qualifies, never on a different page from it.
+- Page cross-references `[[page:<id>]]` become the article's real page, linked.
+- Titles never break a hyphenated compound at its hyphen (the cover had "up-" / "and-comers").
+
 ## 0.2.0, December 2026
 
 - Topic-guide illustrations come only from GPT's image model: GPT's own tool in Codex or ChatGPT, otherwise Figma (which uses GPT's model), otherwise Pencil (pen.dev) for people without Figma, and ready-to-paste ChatGPT prompts only when none of these works. Other models' own pictures were far worse.

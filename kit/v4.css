@@ -252,3 +252,17 @@ table.tb { width: 100%; border-collapse: collapse; }
 /* experiment (2026-12-02): an article that runs on below the previous one on the same page */
 .r-head.run-on { margin-top: 72px; }                                 /* 54 pt: more than the 48 pt between blocks, so a new article reads as one */
 .sources.inline { margin-top: 32px; padding-top: 0; }              /* sources stay under their own article */
+
+/* ---- v4.2 ---- */
+/* contents that list every article with its own summary, under its chapter */
+.toc-p + .toc-p { margin-top: 37.5px; }                            /* 48 pt between chapters */
+.toc-ph { display: block; margin-bottom: 10.667px; }
+.toc-p .toc-a + .toc-a { margin-top: 10.667px; }                   /* 8 pt between articles */
+/* the cover's edition or date line, opposite the logo */
+.cv-meta { position: absolute; top: 44px; right: calc(816px - var(--l) - var(--w)); z-index: 2; color: #fff; font-size: 13.333px; line-height: 20px; }
+.cover.photo .cv-meta { color: var(--text); }
+.cover.photo.light .cv-meta { color: #fff; }
+/* a note under the paragraph it qualifies: 8 pt below it */
+.u-note { margin-top: 10.667px; }
+.u-note + p.r-body { margin-top: 10.667px; }
+.nw { white-space: nowrap; }                                       /* a hyphenated compound in a title stays on one line */

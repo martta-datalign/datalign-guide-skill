@@ -29,6 +29,8 @@ Themes: the 20 names in `references/theme-palettes.md` (case doesn't matter).
 
 `content.js` defines `GUIDE`. Copy goes in exactly as approved; HTML is allowed inside strings (`<b>`, `<br>`, `<sup>1</sup>`, links). Mark every line you wrote yourself with `// PROPOSED: <why>` and list it in `GUIDE.PROPOSED`.
 
+A page the copy cites ("under the payoff assumptions on page 5") is written `[[page:<id>]]` in a paragraph or note: the kit puts in that article's real page, linked. The copy's number belonged to its own layout; say in the hand-off which number changed. Titles never break a hyphenated compound ("up-and-comers") at its hyphen: the kit keeps it on one line.
+
 ### GUIDE
 
 | Field | Meaning |
@@ -37,7 +39,9 @@ Themes: the 20 names in `references/theme-palettes.md` (case doesn't matter).
 | `ctaLabel`, `ctaUrl` | Cover button, only when the copy has one |
 | `coverArt4`, `coverArtEdge: "hard"` | Topic guide: illustration below the dark cover, starting 64 px under the words, clean top edge |
 | `coverPhoto: { src, pos, ink }` | City guide: full-bleed photo; `pos` is a CSS object-position ("center top"); `ink: "light"` for white type on a deep sky. Run `cover-contrast.mjs` |
+| `coverMeta` | The copy's edition or date line ("U.S. edition / December 2026"), upper right on the cover, opposite the logo |
 | `openerArtFade: true` | Fade opener pictures into the field; only for art briefed with a flat field-coloured top |
+| `contentsTitle`, `contentsLead` | The contents page's own heading ("Table of contents") and introduction, when the copy has them |
 | `exhibitTop` | Points from the page top where an article's first exhibit starts (default 320; 0 = off). Change only for a gap that looks like a mistake |
 | `parts: [{ n, title, label?, desc?, lead?, art4? }]` | Chapters. `label` replaces "Part n" ("Step 1"); `desc` shows on Contents and the opener; `lead` overrides it on the opener; `art4: { src, pos }` is the opener picture. A part with no `opener` in the sequence is still listed on Contents |
 | `PROPOSED: [ … ]` | Every line you wrote, for the hand-off |
@@ -48,7 +52,7 @@ Themes: the 20 names in `references/theme-palettes.md` (case doesn't matter).
 |---|---|
 | `{ type: "cover" }`, `{ type: "contents" }` | Cover; contents with page ranges worked out from the final pages |
 | `{ type: "opener", part: n }` | Chapter opener |
-| `{ type: "topic", id, part?, headline, body: [ … ] }` | An article. `id` is unique (letters, digits, hyphens); `part` sets the running head; leave `part` out for front matter |
+| `{ type: "topic", id, part?, headline, summary?, body: [ … ] }` | An article. `id` is unique (letters, digits, hyphens); `part` sets the running head; leave `part` out for front matter. `summary`: the article's one-line description when the copy's contents gives one; then the contents lists every article, with its summary, under its chapter |
 | `{ type: "statement", id, part?, text, by? }` | Question or statement page, 20 words or fewer; `by` is the attribution |
 | `{ type: "disclosures", title, paras: [ … ] }` | Disclosures, white on the theme's darkest colour |
 | `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ] }` | Back cover; `cols` are office columns, first line semibold |
@@ -64,6 +68,7 @@ Themes: the 20 names in `references/theme-palettes.md` (case doesn't matter).
 | `{ type: "checklist", label: "Take action", items: [{ h, txt }] }` | Tick boxes; `h` is the item's semibold first sentence; four items or fewer stay together |
 | `{ type: "questions", items: [{ q, options: ["Yes", "No"] }] }` | Questions answered by ticking an option |
 | `{ type: "callout", text }` | A set-off definition or quotation longer than 20 words |
+| `{ type: "note", text }` | A note that qualifies the paragraph above it (a model's assumptions), in the notes style; it never sits on a different page from that paragraph |
 | `{ type: "exhibit", label?, caption?, hold?, note?, blocks: [ … ] }` | The article's one exhibit. `label` only when the copy cites it ("Figure 3."); `note` carries notes and sources (`<br>` between them) |
 | `{ type: "sources", items: [{ n, html }] }` | Footnotes at the foot of the article's last page; `n` matches the `<sup>` in the text |
 
