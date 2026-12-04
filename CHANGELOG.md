@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0, December 2026
+
+- Charts: when the copy shows a section as a chart, the guide keeps a chart, redrawn in the house style, unless the chart is unsound (a colour key, a pie or 3D, bars that don't start at zero or two axes, one bar for one number, more than one accent or three series, or values that disagree with the copy). When the copy shows no chart, the agent judges the plainest form from the ladder, which now includes bars, stacked bars and grouped bars. The hand-off lists every exhibit whose form differs from the copy's, with the reason.
+- Three new chart blocks: `bars` (one per amount, with an optional track for a share of a whole), `stack` (stacked bars on one scale, parts named on the bar, a part that is gone as a dashed outline, the total at the right rail) and `gbars` (grouped bars, horizontal: each series' bar named and valued). Their proportions, chosen by the design team: bars 15 pt thick and 40 pt apart, stacked bars 23 pt and 64 pt apart, grouped bars 10 pt, 6 pt apart, 56 pt between groups; bars start 24 pt past the longest label. Every bar and part is named in words, so no colour key is needed; the accent marks the one subject the text is about. Every chart is drawn from the number given with each printed value, and the render stops if a value or a stacked total disagrees with its numbers.
+- Meeting checklists: `page: true` on a checklist sets it in the checklist size (13 / 18 pt) and keeps it whole. A checklist the reader takes to a meeting stays on one page with its headline and lead whenever it fits, so it prints as one sheet; otherwise the whole list moves overleaf together.
+- The skill holds only rules for every guide or a kind of guide: the High Net Worth reference file is removed.
+- `kit/examples/charts`: a worked example of every chart and the meeting checklist, rendered by `npm test`.
+
 ## 0.6.0, December 2026
 
 - Versions: every PDF handed to anyone is a numbered release, `render.mjs <guide.html> --release "<what changed>"`. It goes to `out/v<N>/`, carries its version, date, kit version and note in the PDF's title and subject, and is listed in `out/VERSIONS.md`. A release that fails a check is deleted and not recorded; earlier versions are never touched. Proofs go to `out/proof/`. The hand-off starts with the version and what changed.

@@ -61,20 +61,20 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
    State your judgement in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"; "Judged a company guide for Fernwick Freight employees, set in Seattle, where the company has its headquarters"), so a wrong call is easy to spot. Then follow "Images".
 4. **Sort the content** into page types (Sorting the content).
 5. **Fill no gap with your own words.** When a slot has no copy (a chapter title or lead, the cover lead, a button label, a caption), propose wording, list it in the hand-off as "Proposed, needs approval", and mark it in the content file with `// PROPOSED: <why>`. Never ship a proposed line as if it were approved.
-6. **Plan the pages**: one reading task per page (Pages), each exhibit from the ladder (Exhibits).
+6. **Plan the pages**: one reading task per page (Pages), each exhibit kept from the copy's own chart or chosen from the ladder (Exhibits).
 7. **Set every page** with Type, Grid, Spacing and Colour. These values are fixed: never change a size or a gap to make one page fit.
 8. **Render and fit.** When an article overflows, walk this in order and stop at the first step that fits:
    1. Headline is a question, and the answer then fits one page → the question gets its own page; the next page answers it without repeating the headline.
    2. Any other headline → the article continues overleaf: the exhibit on the first page and what follows it overleaf, or the exhibit itself overleaf.
    3. Still too long → the article flows: it keeps its headline on its first page (no question page, which only earns its place when the answer fits facing it) and runs on at a paragraph or exhibit boundary. A paragraph never breaks across pages.
    4. A table taller than a whole page → it breaks between rows; every piece repeats the heading row, and the note ends the last piece. A table that fits a page moves whole instead. A framework set in columns breaks the same way, between items, repeating the column heads.
-   5. A list runs on overleaf between items, never inside one, and keeps at least two items on each side of the break. A "Take action" list of four items or fewer never breaks: it moves whole.
+   5. A list runs on overleaf between items, never inside one, and keeps at least two items on each side of the break. A "Take action" list of four items or fewer never breaks: it moves whole, and neither does a meeting checklist.
    6. A subhead, and a paragraph that ends with a colon ("we present these two questions:"), never end a page: they move overleaf with what they introduce.
 
    Never cut copy, shrink type or tighten spacing to avoid a split; the white space is the look. A short last page (one paragraph and the sources) is the cost of keeping every word.
 9. **Check the file**: every font embedded as TrueType, never Type 3 (variable fonts embed as Type 3 and print badly), and the file under 10 MB so it can be emailed: `render.mjs` checks both after every render (`check-pdf.mjs` checks any PDF). Then check that contents links and page numbers land on the right pages and the whole button rectangle is clickable.
 10. **Review the proof** at two scales (Review). Write down each finding and what you changed. Never claim the review without having looked at every page.
-11. **Hand off a numbered version** (design decision, December 2026). Every PDF anyone receives is a release: `render.mjs <guide.html> --release "<what changed>"` writes `out/v<N>/<guide>-v<N>.pdf`, puts the version in the PDF's title and subject, and adds a row to `out/VERSIONS.md`. The renders of the fit loop go to `out/proof/` and are never handed over. Start the hand-off with the version and what changed since the one before ("v3: QR code on the back cover; v2 had none"). Never overwrite, rename or delete an earlier version, and when the user asks for a change, the answer is the next version. Then: the PDF, the list of proposed lines, and where every image came from, or, when the user had no image tool, the prompts still waiting for pictures.
+11. **Hand off a numbered version** (design decision, December 2026). Every PDF anyone receives is a release: `render.mjs <guide.html> --release "<what changed>"` writes `out/v<N>/<guide>-v<N>.pdf`, puts the version in the PDF's title and subject, and adds a row to `out/VERSIONS.md`. The renders of the fit loop go to `out/proof/` and are never handed over. Start the hand-off with the version and what changed since the one before ("v3: QR code on the back cover; v2 had none"). Never overwrite, rename or delete an earlier version, and when the user asks for a change, the answer is the next version. Then: the PDF, the list of proposed lines, every exhibit whose form differs from the copy's own with the reason (Exhibits), and where every image came from, or, when the user had no image tool, the prompts still waiting for pictures.
 
 ## Sorting the content
 
@@ -106,7 +106,7 @@ Read the page before and after each page you set. Give each page one reading tas
 - **Question or statement page.** A pause before a real shift or a worked answer, used only when the next page answers it. On white, one black question or verified quotation from the left rail, starting at the same height on every such page (285 pt from the top, a little below the middle), with the attribution in gray and the folio. Only for 20 words or fewer: at 48 pt a longer text runs off the page. A longer set-off definition or quotation stays in its article as a callout (Work Sans Semibold 20 / 24, 48 pt above and below), right after the paragraph that introduces it.
 - **Article page.** Headline, lead, at most one exhibit, then the rest of the content's text, then sources. When the content interleaves paragraphs, subheads, lists, the exhibit and a "Take action" list, keep its order exactly (in the kit, a topic's `body`) rather than forcing it into lead, exhibit, rest.
 - **"Take action" and other tick lists inside an article.** The content's own label in Semibold, then each item with an empty tick box hanging at the rail and its first sentence in Semibold, as the content sets it. No tinted box behind it: 48 pt of space above sets it apart.
-- **Checklist.** The whole list on one page so readers can scan it in order (Spacing), with one shared notes area. Give a worksheet more pages only when each question needs its own space to write.
+- **Checklist.** A checklist the reader takes to a meeting (the questions to ask an advisor) fits on one page with its headline, lead and link whenever it can, so it prints as one sheet to bring along (design decision, December 2026). Questions in the checklist size (Spacing); when the page cannot hold it all, the whole list moves overleaf together and never breaks. One shared notes area when room is left. Give a worksheet more pages only when each question needs its own space to write.
 - **Primary action.** One filled button per page, only where the reader is ready to act: approved accent fill, white Work Sans Semibold text, a short action verb, at least 36 pt tall, the whole rectangle clickable. Place advisor matching after the reader has context, for example on the page that follows the checklist. Chapter navigation and sources stay text links.
 - **Disclosures.** The complete text, white type on the theme's darkest stop.
 - **Back cover.** The theme colour with a light, high-contrast button and the contact lines.
@@ -115,25 +115,45 @@ Read the page before and after each page you set. Give each page one reading tas
 
 ## Exhibits
 
+**Start from the copy's own exhibit** (design decision, December 2026). When the copy shows a section as a chart, keep a chart: the comms team chose it, and readers take in proportions faster from bars than from a column of numbers. Redraw it in the house style (Charts, below) unless it is unsound. When the copy shows no chart, judge the plainest form that carries the point, from the ladder.
+
+```
+Did the copy show this as a chart?
+├── Yes, and it is sound         → the same chart, redrawn: grouped bars stay grouped bars, a stacked bar stays a stacked bar
+├── Yes, but it is unsound       → the nearest sound chart of the same numbers (the list below); none works → the ladder
+└── No: text, a table, cards     → the ladder
+```
+
+A chart in the copy is unsound, and is redrawn, when:
+- the reader has to match colours to a key → name every bar and part in words on the chart; one stacked bar whose parts cannot all be named in place → bars, one per part; several stacked bars of more than three parts each → a table;
+- it is a pie, a donut or 3D → the same numbers as bars;
+- its bars do not start at zero, or it has two axes → one scale from zero;
+- one bar shows one number → a key figure;
+- it needs more than one accent or more than three series → the ladder;
+- its values disagree with the printed ones, or its parts do not add up to the stated total → do not redraw it: ask the user, because the copy and the chart say different things and only the comms team can say which is right.
+
 ```
 What is the point of this section?
-├── One fact                              → no exhibit; the text says it
-├── 1–3 numbers                           → key figures
-├── A number that comes from a sum        → the sum written out ("Less:" lines, the answer row last)
-├── 3–6 things in no particular order     → a list
-├── 3–6 things in an order, or to do      → numbered steps
-├── Several options on the same criteria  → a table
-└── Amounts, a trend or proportions       → a chart: values next to the marks, the baseline or benchmark explicit
-    (a line chart puts each line's end value and name at its end, the answer line in the accent and the others black;
-     the axis name sits above the axis, never rotated over the tick labels; redraw only from the source's own data or
-     stated assumptions, and check the redrawn end values against the printed ones before placing it)
+├── One fact                                           → no exhibit; the text says it
+├── 1–3 numbers                                        → key figures
+├── A number that comes from a sum                     → the sum written out ("Less:" lines, the answer row last)
+├── 3–6 things in no particular order                  → a list
+├── 3–6 things in an order, or to do                   → numbered steps
+├── 2–6 amounts in one unit, and the point is how they
+│   compare (the largest, each one's share of a total) → bars, one per amount
+├── One total made of 2–3 parts, in 2–3 states
+│   (before and after, household A and B)              → stacked bars
+├── 2–3 series across a few groups ($10,000, $20,000
+│   and $50,000, each at 4% and at 7%)                 → grouped bars
+├── Several options on the same criteria               → a table
+└── A trend over time                                  → a line chart
 ```
 
 Take the first branch that carries the whole point. Each step down costs the reader effort, so it must show something the one above cannot.
-- Never draw what a number already says: a bar that restates "$85,000" is decoration.
+- One bar on its own only repeats its number: bars earn their place next to other bars on one scale. A single amount is a key figure, not a bar.
 - Never repeat a value. A figure in an exhibit is not repeated in its note or the text.
-- One answer per exhibit may take the theme accent. Two accented values make the reader choose.
-- No legends, pies or 3D. Readers on paper and in greyscale cannot match swatches.
+- One subject per exhibit takes the theme accent: the answer, or in a chart the bar or part the text is about. The accent may mark that subject twice (its bar and its figure), never two different things: two accents make the reader choose. A key figure beside a chart whose accent marks something else stays black.
+- No legends, colour keys, pies or 3D. Name every bar and every part in words on the chart: readers on paper and in greyscale cannot match swatches, and the accent and the gray of the marks can print as the same gray.
 - **No exhibit numbers or generic labels** ("Exhibit 3"), unless the user asks for them, or the approved copy cites them ("Figure 3 shows …"): then keep the content's own number, in gray above the caption, because the copy cannot change and a dangling "Figure 3" sends readers looking. Add a short caption only when it gives a unit, time period, population, measure or benchmark that the headline and labels leave unclear. Cross-reference by topic name or page link.
 - Keep every qualification, source and "hypothetical" label the content carries.
 
@@ -147,6 +167,13 @@ Take the first branch that carries the whole point. Each step down costs the rea
 - **Signs and precision:** a negative amount takes a true minus before the currency sign (−$60,000), never a hyphen. Figures compared with each other keep the same precision. Words the content attaches to a figure ("About 19%", "More than three million") stay part of the figure.
 
 **Tables.** Set column widths from the actual rows, inside the outer rails; widen the table before reducing type. A column of amounts, counts or percentages shares one right edge for its heading lines and its values, with tabular figures and the same precision throughout the comparison. A column of categories, prose or mixed content shares one left edge. All headings and all cells in a row share a first baseline. Cells are 12 / 18 pt, smaller than the body, so a table reads as reference with air between its lines. A black rule runs under the heading row, or across the top when the content gives no headings; light gray rules separate the rows. Never invent column headings the content does not give. Rules only where they track rows, mark a total or give a baseline.
+
+**Charts** (design decision, December 2026). Every chart is drawn from the numbers the copy prints, on one scale that starts at zero. Each value is written at its mark and every bar or part is named in words, so a chart needs no axis, gridlines or legend. The bar or part the text is about takes the accent; the others are gray (#595959); a part that is gone (what a fall took away) is a dashed outline with its value.
+- **Bars, one per amount:** the label on the left rail (Regular 13 / 18); the bars start 24 pt past the longest label, never before the 132 pt line (a label reaching past 316 pt wraps there); 15 pt thick, 40 pt from bar to bar; the value 12 pt past the bar's end (Semibold 14 / 22), with the copy's words after it ("of the portfolio") in Regular. A share of a whole may draw the whole as a light track, and the values then line up past it. Keep the copy's order.
+- **Stacked bars:** one row per state, its label on the left rail (Semibold 14 / 22), the bars starting as for single bars; all rows on one scale, so a smaller total is a shorter bar; 23 pt thick, 64 pt from bar to bar; each part named inside in white, 9 pt in (Semibold 12 / 16), or just above it when the part is too narrow; the total at the right rail (Semibold 14 / 22).
+- **Grouped bars:** horizontal, one group per category: the group's label on the left rail (Regular 13 / 18), then one bar per series, 10 pt thick and 6 pt apart, the series' name just before each bar (Regular 12 / 16) and its value just past its end (Semibold 12 / 16); 56 pt from group to group. When the copy's label names the series inside it ("$10,000 saved · 4% / 7% a year"), the series' names move to their bars and the rest of the label stays with the group; say so in the hand-off.
+- **Line charts:** each line's end value and name at its end, the answer line in the accent and the others black; the axis name sits above the axis, never rotated over the tick labels.
+- Redraw only from the source's own data or stated assumptions. The kit draws every length from the number given with each printed value, and stops the render when a value or a total disagrees with its numbers: check both against the copy, and never change the copy's figure to match.
 
 ## Type
 
@@ -165,6 +192,9 @@ Bricolage Grotesque for short display moments: the cover, chapter titles, short 
 | The caption below a figure | Work Sans Regular 400 | 12 / 16 |
 | Body, lead and list text | Work Sans Regular 400 | 14 / 22 |
 | Table cells | Work Sans Regular 400 (row heads Semibold 600) | 12 / 18 |
+| Chart labels (a stacked bar's row label: Semibold 14 / 22) | Work Sans Regular 400 | 13 / 18 |
+| Chart values and totals | Work Sans Semibold 600 | 14 / 22 |
+| Names inside a stacked bar; a grouped bar's series name and value | Work Sans Semibold 600 / Regular 400 | 12 / 16 |
 | Checklist questions | Work Sans Regular 400 | 13 / 18 |
 | Notes and sources | Work Sans Regular 400 | 10 / 15 |
 
@@ -270,15 +300,13 @@ Render every page of the exported PDF. Open the page proofs in `references/image
 1. **Subtract.** For each badge, icon, rule, caption, container and word, ask what breaks if it is gone. If nothing breaks, delete it. Walk the page again after deleting: an element that survived the first walk often only balanced something you removed.
 2. **Roles.** Every title has the role's style, and every size on the page is in the type table.
 3. **Rails.** Overlay the rails on the contents page, a page with an exhibit and the checklist, and check every repeated role against them. Remove the guides from the exported proof.
-4. **Tables and charts.** Trace one comparison across a row, and each numeric heading down to its first and last value. Check one chart's scale and units.
+4. **Tables and charts.** Trace one comparison across a row, and each numeric heading down to its first and last value. Check one chart's scale and units: measure one bar against its value, check that a stacked row's parts add up to its total, and that no colour carries a meaning the words do not.
 5. **Hierarchy.** On each page the reader meets the question, then the answer, then the detail.
 6. **Proof.** Every number, award, quote and survey result traces to the content with its citation. Never fill a slot with an invented figure, testimonial or logo; leave it empty and ask.
 7. **Links.** Contents links, page numbers, citations and the destination of the whole button rectangle. With a QR code: ask the user to scan the proof on screen with their phone before the guide goes out (light-on-dark codes scan in phone cameras, but some older scanner apps read only dark-on-light).
 8. **Last look.** What here would make a designer suspect a machine made it? Fix it and look again.
 
 After any layout change, render and review the affected pages again. For a Figma review, give each page its own named, high-resolution proof, in reading order.
-
-Guide-specific checks live in `references/`: `references/high-net-worth.md` for the High Net Worth edition.
 
 ## Copy and links
 

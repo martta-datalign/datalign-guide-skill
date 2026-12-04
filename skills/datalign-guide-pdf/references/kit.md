@@ -67,7 +67,7 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "sub", text }` | A subhead inside the article; never ends a page |
 | `{ type: "list", items: ["…"] }` | Dashed list; breaks between items, two each side |
 | `{ type: "steps", items: [{ h?, txt }] }` | Numbered list (numbers on the rail) |
-| `{ type: "checklist", label: "Take action", items: [{ h, txt }] }` | Tick boxes; `h` is the item's semibold first sentence; four items or fewer stay together |
+| `{ type: "checklist", label: "Take action", items: [{ h, txt }] }` | Tick boxes; `h` is the item's semibold first sentence; four items or fewer stay together. `page: true` for a checklist page the reader takes to a meeting: questions at 13 / 18, and the list never breaks |
 | `{ type: "questions", items: [{ q, options: ["Yes", "No"] }] }` | Questions answered by ticking an option |
 | `{ type: "callout", text }` | A set-off definition or quotation longer than 20 words |
 | `{ type: "note", text }` | A note that qualifies the paragraph above it (a model's assumptions), in the notes style; it never sits on a different page from that paragraph |
@@ -75,6 +75,8 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "sources", items: [{ n, html }] }` | Footnotes at the foot of the article's last page; `n` matches the `<sup>` in the text |
 
 ### Exhibit blocks
+
+A worked example of every chart, with its numbers: `~/.datalign-guide/examples/charts/content.js`.
 
 | Block | Shape |
 |---|---|
@@ -84,6 +86,9 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "line", xMax, step, yMax, yTicks, xTicks, xLabel, yLabel, series: [{ pts, end, label, answer? }], aside? }` | Line chart; values written at the line ends. Redraw only from the source's own data or stated assumptions |
 | `{ type: "ledger", rows: [{ k, v, kind?, accent? }] }` | A sum written out; `kind: "total"` or `"answer"` for the closing rows |
 | `{ type: "rows", hd?, rows: [{ name, sub?, v, answer? }] }` | Options compared on one number |
+| `{ type: "bars", items: [{ label, v, n, txt?, answer? }], max?, track? }` | Bars, one per amount. `v` is the value as the copy prints it, `n` the number it is drawn from; `txt` is the copy's words after the value ("of the portfolio"); `answer: true` takes the accent. `max` with `track: true` draws the whole (100%) as a light track |
+| `{ type: "stack", rows: [{ label?, total?, parts: [{ name?, v, n, accent?, gone? }] }] }` | Stacked bars, one row per state, on one scale. Each part is named inside (or just above when too narrow); `gone: true` draws a part that is lost as a dashed outline; `total` must equal the parts that are not gone |
+| `{ type: "gbars", series: ["4%", "7%"], groups: [{ label, bars: [{ v, n, answer? }] }] }` | Grouped bars, horizontal: the group's label on the left, one bar per series with its name from `series` before it and its value after it; `answer` bars take the accent |
 
 ## When something goes wrong
 
@@ -91,6 +96,7 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 |---|---|
 | `OVER by …` on a page | A single block taller than a page (a very long table or list) can't move: check it splits (tables break between rows; lists between items). Never change type sizes |
 | `Missing file: …/images/…` | The picture isn't in `images/` under that name |
+| `✗ Script errors on the page: Chart "…": prints … but is drawn from …` | A chart's printed value and its number `n` disagree, or a stacked row's parts don't add up to its total. Check both against the copy; never change the copy's figure to match |
 | `✗ … Type 3` | A font isn't from the kit: the guide must use `_kit/fonts` |
 | `✗ … over the 10 MB email limit` | Save pictures as JPEG at quality 90 |
 | `The browser didn't start` | Run `doctor.mjs`; if it still fails, ask the user to run the install command |

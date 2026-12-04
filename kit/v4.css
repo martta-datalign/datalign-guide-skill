@@ -274,3 +274,46 @@ table.tb { width: 100%; border-collapse: collapse; }
 .u-note { margin-top: 10.667px; }
 .u-note + p.r-body { margin-top: 10.667px; }
 .nw { white-space: nowrap; }                                       /* a hyphenated compound in a title stays on one line */
+
+/* ---- v4.3: charts drawn from the copy's numbers: bars, stacked bars, grouped bars (design decision, December 2026) ---- */
+/* sizes chosen by the design team: bars 15 pt thick, 40 pt apart; stacked bars 23 pt,
+   64 pt apart; grouped bars 10 pt, 6 pt apart, 56 pt between groups. Every bar and part is named in words and carries its
+   value, so there is no colour key: the accent and the gray can print as the same gray. The bar or part the text is
+   about takes the accent; the others are gray. */
+.bars .br-row, .stack .st-row { display: grid; align-items: center; }
+.bars .br-row { grid-template-columns: var(--x0, 234.667px) 1fr; min-height: 29.333px; }
+.bars .br-row + .br-row { margin-top: 24px; }                     /* 40 pt from bar to bar */
+.br-l, .gb-l { font-size: 17.333px; line-height: 24px; white-space: nowrap; }   /* labels 13 / 18 */
+.st-l { font-weight: 600; font-size: 18.667px; line-height: 29.333px; white-space: nowrap; }   /* a stacked bar's row: 14 / 22 Semibold */
+.bars.wrap .br-l, .stack.wrap .st-l, .gbars.wrap .gb-l { white-space: normal; padding-right: 32px; }
+.br-plot { display: flex; align-items: center; gap: 16px; }        /* the value 12 pt past the bar's end */
+.br-bar, .br-track { display: block; height: 20px; flex: none; background: var(--gray); }   /* 15 pt thick */
+.br-track { background: var(--rule); }                             /* the whole, behind a share of it */
+.br-bar.answer, .st-part.accent, .gb-bar.answer { background: var(--accent); }
+.br-v, .st-total { font-weight: 600; font-size: 18.667px; line-height: 29.333px; white-space: nowrap; font-variant-numeric: tabular-nums; }   /* values 14 / 22 Semibold */
+.br-t { font-weight: 400; }                                         /* the copy's words after a value ("of the portfolio") */
+.stack .st-row { grid-template-columns: var(--x0, 106.667px) 1fr var(--tw, 0px); }
+.stack .st-row + .st-row { margin-top: 54.667px; }                 /* 64 pt from bar to bar */
+.stack .st-row:first-child.has-out { padding-top: 25.333px; }      /* room for a name set above the first bar; later rows have it in the gap */
+.st-plot { display: flex; height: 30.667px; }                       /* 23 pt thick */
+.st-part { position: relative; display: flex; align-items: center; height: 30.667px; flex: none; background: var(--gray); }
+.st-part + .st-part:not(.gone) { box-shadow: inset 2px 0 0 var(--paper); }   /* a hairline of paper between two parts */
+.st-part.gone { background: none; outline: 1.5px dashed var(--gray); outline-offset: -1.5px; }   /* a part that is gone */
+.st-t { padding: 0 12px; color: #fff; font-weight: 600; font-size: 16px; line-height: 21.333px; white-space: nowrap; }   /* names 12 / 16, 9 pt in */
+.st-part.gone .st-t, .st-t.out { color: var(--text); }
+.st-t.out { position: absolute; left: 0; bottom: calc(100% + 4px); padding: 0; }
+.st-t.out.end { left: auto; right: 0; }
+.st-total { text-align: right; }
+.gb-g { display: grid; grid-template-columns: var(--x0, 106.667px) 1fr; align-items: center; }
+.gb-g + .gb-g { margin-top: 32px; }                                 /* 56 pt from group to group */
+.gb-row { display: grid; grid-template-columns: var(--sw, 0px) auto 1fr; align-items: center; column-gap: 0; height: 21.333px; }   /* 16 pt from bar to bar: 6 pt between them */
+.gb-s, .gb-v { font-size: 16px; line-height: 21.333px; white-space: nowrap; }   /* series names and values 12 / 16 */
+.gb-v { font-weight: 600; padding-left: 16px; font-variant-numeric: tabular-nums; }
+.gb-bar { display: block; height: 13.333px; background: var(--gray); }   /* 10 pt thick */
+.ex .blk > .text { margin-top: 0; }                                  /* a line of the copy inside an exhibit keeps the exhibit's spacing */
+
+/* the checklist page (design decision, December 2026): a list the reader takes to a meeting fits one page with its
+   headline whenever it can, so it prints as one sheet; questions 13 / 18 with 8 pt extra between them, the list never breaks */
+.ck.meeting li { font-size: 17.333px; line-height: 24px; }
+.ck.meeting .box { margin-top: 5px; }                                   /* the box centred on the question's first line */
+.body > p.r-body + .blocks:has(> :first-child > .ck) { margin-top: 37.5px !important; }   /* a checklist after the lead: 48 pt, a change of task */

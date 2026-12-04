@@ -83,6 +83,21 @@ const K = (() => {
   };
   const minus = (v) => String(v).replace(/^-(?=[$£€\d])/, "\u2212");
 
+  // charts: every mark carries its printed value (v) and the number it is drawn from (n), so fitCharts can size it and
+  // checkCharts can stop the render when the two disagree
+  const attr = (s) => String(s).replace(/<[^>]+>/g, "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const mark = (x, label) => `data-n="${x.n}" data-v="${attr(x.v)}" data-label="${attr(label)}"${x.gone ? ' data-gone="1"' : ""}`;
+  // a printed value read back as a number, with the half-unit its rounding allows: "$1.2M" is 1,200,000 ± 50,000,
+  // "about 19%" is 19 ± 0.5
+  const parseV = (v) => {
+    const s = String(v).replace(/<[^>]+>/g, "").replace(/−/g, "-").replace(/,/g, "");
+    const m = s.match(/(-?)\s*[$£€]?\s*(\d+(?:\.\d+)?)\s*([KMB%])?/i);
+    if (!m) return null;
+    const mult = { k: 1e3, m: 1e6, b: 1e9 }[(m[3] || "").toLowerCase()] || 1;
+    const dec = (m[2].split(".")[1] || "").length;
+    return { val: (m[1] ? -1 : 1) * Number(m[2]) * mult, tol: 0.5 * 10 ** -dec * mult };
+  };
+
   /* ------------------------------ blocks ------------------------------ */
   const B = {
     // hero figures (size "s": supporting figures): label above in Semibold 12, the figure, a caption below in 12
@@ -105,7 +120,7 @@ const K = (() => {
     // a subhead inside an article (the content's own third-level heading)
     sub: (b) => `<h3 class="r-body sub measure">${b.text}</h3>`,
     // "Take action": the content's label, then boxes to tick, each with its bold first sentence
-    checklist: (b) => `<div class="ck">${b.label ? `<div class="ck-h r-label">${b.label}</div>` : ""}<ul>${b.items.map((x) => `<li class="r-body"><span class="box"></span><div>${x.h ? `<b>${x.h}</b> ` : ""}${x.txt || ""}</div></li>`).join("")}</ul></div>`,
+    checklist: (b) => `<div class="ck${b.page ? " meeting" : ""}">${b.label ? `<div class="ck-h r-label">${b.label}</div>` : ""}<ul>${b.items.map((x) => `<li class="r-body"><span class="box"></span><div>${x.h ? `<b>${x.h}</b> ` : ""}${x.txt || ""}</div></li>`).join("")}</ul></div>`,
     // questions to answer by ticking an option
     questions: (b) => `<ol class="qs">${b.items.map((x, i) => `<li class="r-body"><span>${i + 1}.</span><div>${x.q}<div class="opts">${x.options.map((o) => `<span class="opt"><span class="box"></span>${o}</span>`).join("")}</div></div></li>`).join("")}</ol>`,
     // a line chart: values sit at the ends of their lines; the answer line takes the accent
@@ -120,6 +135,24 @@ const K = (() => {
       return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${b.aria || ""}">${grid}${xt}${lines}${ends}<line x1="${L}" x2="${L + pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--text)" stroke-width="1"/><text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" class="axl">${b.xLabel}</text><text x="0" y="12" class="axl">${b.yLabel}</text></svg>${b.aside ? `<p class="chart-aside r-note">${b.aside}</p>` : ""}</div>`;
     },
     quote: (b) => `<div class="quote">${b.k ? `<div class="k r-label">${b.k}</div>` : ""}<p>${b.text}</p></div>`,
+    // charts (design decision, December 2026): drawn from the numbers the copy prints, on one scale from zero, every bar
+    // and part named in words so no colour key is needed; fitCharts sets the lengths, checkCharts compares the numbers.
+    // Bars, one per amount: the label on the left rail, the value just past the bar's end. With max and track, a light
+    // track draws the whole (a share of 100%) and the values line up past it.
+    bars: (b) => `<div class="bars${b.track ? " tracked" : ""}" data-max="${b.max || ""}">${b.items.map((x) => {
+      const bar = `<span class="br-bar${x.answer ? " answer" : ""}" ${mark(x, x.label)}></span>`;
+      return `<div class="br-row"><div class="br-l">${x.label}</div><div class="br-plot">${b.track ? `<span class="br-track">${bar}</span>` : bar}<span class="br-v">${x.v}${x.txt ? ` <span class="br-t">${x.txt}</span>` : ""}</span></div></div>`;
+    }).join("")}</div>`,
+    // stacked bars: one row per state on one scale, so a smaller total is a shorter bar; each part named inside (above
+    // when too narrow); a part that is gone is an outline; the total at the right rail
+    stack: (b) => `<div class="stack">${b.rows.map((r) => `<div class="st-row"><div class="st-l">${r.label || ""}</div><div class="st-plot">${r.parts.map((p) =>
+      `<span class="st-part${p.accent ? " accent" : ""}${p.gone ? " gone" : ""}" ${mark(p, `${r.label || ""} ${p.name || p.v}`.trim())}><span class="st-t">${p.name ? `${p.name} ` : ""}${minus(p.v)}</span></span>`).join("")}</div><div class="st-total"${r.total ? ` data-v="${attr(r.total)}"` : ""}>${r.total || ""}</div></div>`).join("")}</div>`,
+    // grouped bars: horizontal, one group per category: the group's label on the left rail, then one thin bar per series
+    // with the series' name just before it and its value just past its end
+    gbars: (b) => `<div class="gbars">${b.groups.map((g) => `<div class="gb-g"><div class="gb-l">${g.label}</div><div class="gb-bars">${g.bars.map((x, i) => {
+      const sr = (b.series || [])[i] || "";
+      return `<div class="gb-row"><span class="gb-s">${sr}</span><span class="gb-bar${x.answer ? " answer" : ""}" ${mark(x, `${g.label} ${sr}`.trim())}></span><span class="gb-v">${x.v}</span></div>`;
+    }).join("")}</div></div>`).join("")}</div>`,
   };
   // no exhibit numbers or generic labels; a caption only when the content gives one that adds a unit, period or base
   const exhibit = (e) => `<div class="ex"${e.hold !== undefined ? ` data-hold="${e.hold === false ? 0 : e.hold}"` : ""}>
@@ -241,10 +274,10 @@ const K = (() => {
           // lists run on overleaf between items, never inside one; a short tick list (4 items or fewer) stays together,
           // and a longer list keeps at least two items on each side of a page break
           const n = it.items ? it.items.length : 0;
-          const keep = (i) => ((it.type === "checklist" && n <= 4) ? i < n - 1 : (n >= 3 && (i === 0 || i === n - 2))) ? " kn" : "";
+          const keep = (i) => ((it.type === "checklist" && (n <= 4 || it.page)) ? i < n - 1 : (n >= 3 && (i === 0 || i === n - 2))) ? " kn" : "";
           if (it.type === "steps") { it.items.forEach((x, i) => add(`<div class="u u-steps${i ? " u-cont" : ""}${keep(i)}"><ol class="steps"><li class="r-body"><span>${i + 1}</span><div>${x.h ? `<div class="h">${x.h}</div>` : ""}<div>${x.txt}</div></div></li></ol></div>`, bi)); return; }
           if (it.type === "list") { it.items.forEach((x, i) => add(`<div class="u u-list${i ? " u-cont" : ""}${keep(i)}"><ul class="lst"><li class="r-body"><span>–</span><span>${x}</span></li></ul></div>`, bi)); return; }
-          if (it.type === "checklist") { it.items.forEach((x, i) => add(`<div class="u u-checklist${i ? " u-cont" : ""}${keep(i)}"><div class="ck">${!i && it.label ? `<div class="ck-h r-label">${it.label}</div>` : ""}<ul><li class="r-body"><span class="box"></span><div>${x.h ? `<b>${x.h}</b> ` : ""}${x.txt || ""}</div></li></ul></div></div>`, bi)); return; }
+          if (it.type === "checklist") { it.items.forEach((x, i) => add(`<div class="u u-checklist${i ? " u-cont" : ""}${keep(i)}"><div class="ck${it.page ? " meeting" : ""}">${!i && it.label ? `<div class="ck-h r-label">${it.label}</div>` : ""}<ul><li class="r-body"><span class="box"></span><div>${x.h ? `<b>${x.h}</b> ` : ""}${x.txt || ""}</div></li></ul></div></div>`, bi)); return; }
           // a subhead never ends a page
           add(`<div class="u u-${it.type}${it.type === "sub" ? " kn" : ""}">${B[it.type](it)}</div>`, bi);
         });
@@ -378,6 +411,83 @@ const K = (() => {
       qr.dataset.contrast = ratio(pick).toFixed(2);
     });
   }
+  // charts: the bars start 24 pt past the longest label, never before the 132 pt line and never past 316 pt (a longer
+  // label wraps there); every bar in a chart shares one scale from zero, the longest ending where its value still fits
+  // inside the right rail
+  function fitCharts() {
+    const MIN = 106.667, MAX = 352, GAP = 32;
+    const textW = (el) => { if (!el || !el.textContent.trim()) return 0; const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+    const start = (els) => { const w = Math.max(0, ...els.map(textW)); return w ? Math.max(MIN, w + GAP) : 0; };
+    document.querySelectorAll(".bars, .stack, .gbars").forEach((c) => {
+      const isBars = c.matches(".bars"), isGroups = c.matches(".gbars");
+      let x0 = start([...c.querySelectorAll(isBars ? ".br-l" : isGroups ? ".gb-l" : ".st-l")]);
+      if (x0 > MAX) { c.classList.add("wrap"); x0 = MAX; }
+      c.style.setProperty("--x0", `${x0}px`);
+      if (isBars) {
+        const rows = [...c.querySelectorAll(".br-row")];
+        const tail = Math.max(...rows.map((r) => [...r.querySelector(".br-plot").children].filter((k) => !k.matches(".br-bar, .br-track")).reduce((s, k) => s + textW(k) + 16, 0)));
+        const L = rows[0].querySelector(".br-plot").getBoundingClientRect().width - tail;
+        const ns = rows.map((r) => Number(r.querySelector(".br-bar").dataset.n));
+        const max = Number(c.dataset.max) || Math.max(...ns);
+        rows.forEach((r, i) => {
+          r.querySelector(".br-bar").style.width = `${Math.max(0, (ns[i] / max) * L)}px`;
+          const t = r.querySelector(".br-track");
+          if (t) t.style.width = `${L}px`;
+        });
+        return;
+      }
+      if (isGroups) {
+        const sw = Math.max(0, ...[...c.querySelectorAll(".gb-s")].map(textW));
+        c.style.setProperty("--sw", sw ? `${sw + 10.667}px` : "0px");   // the series' names in one column, 8 pt before the bars
+        const vw = Math.max(...[...c.querySelectorAll(".gb-v")].map(textW));
+        const L = c.querySelector(".gb-bars").getBoundingClientRect().width - (sw ? sw + 10.667 : 0) - 16 - vw;
+        const bars = [...c.querySelectorAll(".gb-bar")];
+        const max = Math.max(...bars.map((x) => Number(x.dataset.n)));
+        bars.forEach((x) => { x.style.width = `${Math.max(0, (Number(x.dataset.n) / max) * L)}px`; });
+        return;
+      }
+      const rows = [...c.querySelectorAll(".st-row")];
+      const tw = Math.max(0, ...rows.map((r) => textW(r.querySelector(".st-total"))));
+      c.style.setProperty("--tw", tw ? `${tw + 24}px` : "0px");
+      const L = rows[0].querySelector(".st-plot").getBoundingClientRect().width;
+      const max = Math.max(...rows.map((r) => [...r.querySelectorAll(".st-part")].reduce((s, el) => s + Number(el.dataset.n), 0)));
+      rows.forEach((r) => {
+        let out = false;
+        r.querySelectorAll(".st-part").forEach((el) => {
+          const w = (Number(el.dataset.n) / max) * L;
+          el.style.width = `${w}px`;
+          const t = el.querySelector(".st-t");
+          t.classList.remove("out", "end");
+          if (textW(t) + 24 > w) {   // a name wider than its part sits just above it, flush with the part's nearer end
+            t.classList.add("out"); out = true;
+            if (el.offsetLeft + w / 2 > L / 2) t.classList.add("end");
+          }
+        });
+        r.classList.toggle("has-out", out);
+      });
+    });
+    checkCharts();
+  }
+  // a printed value and the number it is drawn from must agree, and a stacked row's parts must add up to its printed
+  // total: otherwise the render stops (the copy and the chart would say different things)
+  const chartErrors = new Set();
+  function checkCharts() {
+    const say = (msg) => { if (!chartErrors.has(msg)) { chartErrors.add(msg); console.error(msg); } };
+    document.querySelectorAll(".bars [data-n], .stack [data-n], .gbars [data-n]").forEach((el) => {
+      const n = Number(el.dataset.n), p = parseV(el.dataset.v), name = el.dataset.label;
+      if (!Number.isFinite(n)) { say(`Chart "${name}": no number (n) is given for ${el.dataset.v}`); return; }
+      if (!p) { say(`Chart "${name}": the printed value "${el.dataset.v}" has no number in it`); return; }
+      const val = el.dataset.gone ? Math.abs(p.val) : p.val;
+      if (Math.abs(val - n) > p.tol + 1e-9) say(`Chart "${name}": prints ${el.dataset.v} but is drawn from ${n}. Check both against the copy; never change the copy's figure to match`);
+    });
+    document.querySelectorAll(".st-row").forEach((row) => {
+      const t = row.querySelector(".st-total");
+      if (!t || !t.dataset.v) return;
+      const p = parseV(t.dataset.v);
+      const sum = [...row.querySelectorAll(".st-part:not(.gone)")].reduce((s, el) => s + Number(el.dataset.n), 0);
+      if (!p || Math.abs(p.val - sum) > p.tol + 1e-9) say(`Chart "${row.querySelector(".st-l").textContent}": the parts add up to ${sum}, but the total prints ${t.dataset.v}`);
+    });
+  }
   function fitOpenerArt() {
     document.querySelectorAll(".op4 .band").forEach((band) => {
       const pg = band.closest(".page").getBoundingClientRect();
@@ -409,6 +519,7 @@ const K = (() => {
       }
       document.getElementById("doc").innerHTML = pages.join("");
       keepCompounds();
+      fitCharts();
       holdExhibits();
       fitOpenerArt();
       fitCoverArt();
