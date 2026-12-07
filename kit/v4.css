@@ -334,3 +334,15 @@ table.tb { width: 100%; border-collapse: collapse; }
 .figs-rows > .figs + .figs { margin-top: 32px; }                     /* figures stacked in rows: 24 pt from one row to the next */
 .u-button { margin-top: 32px; }                                      /* the page's one button: 24 pt after the text, as on the cover */
 .bk .bk-h { color: #fff; width: var(--measure); }                    /* the back cover's headline, Bricolage or (over six words) Work Sans */
+
+/* Datalign's awards (design decision, December 2026): laurel branches on both sides of every award, the award centred
+   between them; two to a row on the two-column grid, the left branch on the rail */
+.awards { display: grid; grid-template-columns: 325.333px 325.333px; column-gap: var(--gut); row-gap: 32px; }
+.awards.aw-1 { grid-template-columns: 325.333px; }
+.aw { display: grid; grid-template-columns: 27.2px minmax(0, 1fr) 27.2px; column-gap: 12px; align-items: center; }
+.aw svg { display: block; width: 27.2px; height: 72px; }                 /* 54 pt: as tall as a name and two lines */
+.aw-l.r { transform: scaleX(-1); }                                     /* the right branch mirrors the left */
+.aw-t { text-align: center; }
+.aw-n { font-weight: 600; font-size: 18.667px; line-height: 29.333px; }  /* the award's name: 14 / 22 Semibold */
+.u-awards { margin-top: 37.5px; }                                      /* 48 pt: a change of task */
+.u-awards + p.r-body { margin-top: 37.5px; }                           /* and 48 pt before the text resumes */

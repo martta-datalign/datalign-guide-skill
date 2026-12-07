@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0, December 2026
+
+- Photographs are framed around their main subject. Every photo in a city or company guide marks its subject (`subject`: a box on the photo), and the kit moves the photo so the subject sits in the middle of what the reader sees: an opener's band, or on the cover the photo below the cover's words. The render stops when a photo has no subject, when the frame would cut it, or when a cover's subject reaches up behind the words.
+- Datalign's awards keep their laurel branches on both sides: a new `awards` block draws them from Datalign's own badge, in the page's ink, with the award's name and the copy's lines centred between them, two to a row.
+- New guides wait for the photos to be framed before they render (`K.framed` in the starter page).
+- The regression test also renders test guides in `tests/fixtures` (synthetic pictures and placeholder copy, not shipped): the first checks the photo framing and the awards.
+
 ## 0.9.0, December 2026
 
 - Company and city guides ask for the user's photographs in the agent's first message, with the kind of guide it judged and why, and nothing is generated or placed before the user answers. A copy written for one company's people anywhere (title, cover, introduction or a chapter) is a company guide; when the agent isn't sure, it asks for photographs.

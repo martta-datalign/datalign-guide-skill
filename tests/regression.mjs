@@ -1,4 +1,4 @@
-// npm test            renders every guide in kit/examples and compares each page with tests/baseline.json
+// npm test            renders every guide in kit/examples and tests/fixtures and compares each page with tests/baseline.json
 // npm run test:update writes the current pages as the new baseline (only after checking the new pages are right)
 // Needs the kit's packages once: npm install --prefix kit
 import crypto from "node:crypto";
@@ -11,13 +11,15 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(ROOT, "tests", "out");
 const BASE = path.join(ROOT, "tests", "baseline.json");
 const update = process.argv.includes("--update");
-const examples = fs.readdirSync(path.join(ROOT, "kit", "examples")).filter((d) => fs.existsSync(path.join(ROOT, "kit", "examples", d, "guide.html")));
+// the examples ship with the kit; the fixtures are test guides that stay in the repo (synthetic pictures, placeholder copy)
+const guides = (dir) => fs.readdirSync(path.join(ROOT, ...dir)).filter((d) => fs.existsSync(path.join(ROOT, ...dir, d, "guide.html"))).map((d) => [d, path.join(ROOT, ...dir, d, "guide.html")]);
+const examples = [...guides(["kit", "examples"]), ...guides(["tests", "fixtures"])];
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 const now = {};
-for (const ex of examples) {
-  const r = spawnSync(process.execPath, [path.join(ROOT, "kit", "tools", "render.mjs"), path.join(ROOT, "kit", "examples", ex, "guide.html"), path.join(OUT, ex), "--no-sheet", "--quiet"], { encoding: "utf8" });
+for (const [ex, html] of examples) {
+  const r = spawnSync(process.execPath, [path.join(ROOT, "kit", "tools", "render.mjs"), html, path.join(OUT, ex), "--no-sheet", "--quiet"], { encoding: "utf8" });
   if (r.status !== 0) { console.log(`✗ ${ex} didn't render cleanly:\n${r.stdout}${r.stderr}`); process.exit(1); }
   fs.readdirSync(OUT).filter((f) => f.startsWith(`${ex}-p`) && f.endsWith(".png")).sort().forEach((f) => {
     now[f] = crypto.createHash("sha256").update(fs.readFileSync(path.join(OUT, f))).digest("hex");

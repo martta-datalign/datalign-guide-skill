@@ -177,6 +177,14 @@ const K = (() => {
         : x.mark ? `<span class="by-a by-mark">${String(window.LOGO_MONO || "").replace(/viewBox="[^"]*"/, 'viewBox="0 0 22.6 22"')}</span>` : "";
       return `<div class="by-p${av ? "" : " bare"}">${av}<div class="by-t">${x.lab ? `<div class="r-label">${x.lab}</div>` : ""}<div class="by-n">${x.name}</div>${x.txt ? `<div class="r-small">${x.txt}</div>` : ""}</div></div>`;
     }).join("")}</div>`,
+    // Datalign's awards (design decision, December 2026): each keeps its laurel branches on both sides, as Datalign shows
+    // its awards everywhere. The award's name (Semibold 14 / 22) and the copy's lines under it (12 / 16) are centred
+    // between the two branches; awards sit two to a row on the two-column grid, the left branch on the rail (three across
+    // leave the name too little room between its branches)
+    awards: (b) => {
+      const branch = (side) => `<svg class="aw-l${side}" viewBox="0 0 15.7 41.5" aria-hidden="true"><path d="${window.LAUREL_PATH || ""}" fill="currentColor"/></svg>`;
+      return `<div class="awards${b.items.length === 1 ? " aw-1" : ""}">${b.items.map((x) => `<div class="aw">${branch("")}<div class="aw-t"><div class="aw-n">${x.title}</div>${(x.lines || []).map((l) => `<div class="r-small">${l}</div>`).join("")}</div>${branch(" r")}</div>`).join("")}</div>`;
+    },
     // charts (design decision, December 2026): drawn from the numbers the copy prints, on one scale from zero, every bar
     // and part named in words so no colour key is needed; fitCharts sets the lengths, checkCharts compares the numbers.
     // Bars, one per amount: the label on the left rail, the value just past the bar's end. With max and track, a light
@@ -225,6 +233,11 @@ const K = (() => {
   };
   const blocks = (list) => list && list.length ? `<div class="blocks" style="margin-top:37.5px">${list.map((b) => `<div>${B[b.type](b)}</div>`).join("")}</div>` : "";
 
+  // a picture's placement: a photograph marked with its main subject is framed around it after its pixels are known
+  // (framePhotos); otherwise `pos` (a CSS object-position, for illustrations) or the frame's centre
+  const isBox = (s) => Array.isArray(s) && s.length === 4 && s.every((v) => typeof v === "number" && v >= 0 && v <= 1) && s[0] < s[2] && s[1] < s[3];
+  const photoAttrs = (ph, what) => (isBox(ph.subject) ? `data-subject="${ph.subject.join(",")}" data-what="${what}"` : `style="${ph.pos ? `object-position:${ph.pos}` : ""}"`);
+
   /* ------------------------------ pages ------------------------------ */
   const P = {
     cover() {
@@ -232,7 +245,7 @@ const K = (() => {
       if (G.coverPhoto) {
         const ph = G.coverPhoto;
         shell({ id: "cover", cls: `cover photo${ph.ink === "light" ? " light" : ""}`, folio: "none", inner: `
-          <img class="cv-photo" src="${ph.src}" alt="" style="${ph.pos ? `object-position:${ph.pos}` : ""}">
+          <img class="cv-photo" src="${ph.src}" alt="" ${photoAttrs(ph, "The cover photograph")}>
           ${logo()}${coverMeta()}
           <div class="cv">
             <div class="series r-label">${G.series}</div>
@@ -277,7 +290,7 @@ const K = (() => {
           ${pt.lead || pt.desc ? `<p class="r-body lead">${pt.lead || pt.desc}</p>` : ""}
           <div class="ic"><div class="h r-label">In this chapter</div><div class="g">${pt.topics().map((t) => `<a href="#pg-${t.page}">${t.headline}<span>${pad(t.page)}</span></a>`).join("")}</div></div>
         </div>
-        ${a.src ? `<div class="band${G.openerArtFade ? " fade" : ""}"><img src="${a.src}" alt="" style="${a.pos ? `object-position:${a.pos}` : ""}"></div>` : ""}` });
+        ${a.src ? `<div class="band${G.openerArtFade ? " fade" : ""}"><img src="${a.src}" alt="" ${photoAttrs(a, `Part ${pt.n}'s picture`)}></div>` : ""}` });
     },
     statement(p) {
       shell({ id: p.id, cls: "qp", inner: `<div class="q">${qText(p.text, !!p.by)}${p.by ? `<p class="r-body by">${p.by}</p>` : ""}</div>` });
@@ -686,6 +699,7 @@ const K = (() => {
     // a run-on article's page number is known only after the last layout: build once more so lists and contents show it
     if (document.querySelector("[data-anchor]")) render();
     finalChecks();
+    framePhotos();
   }
   // the kind of guide decides where its pictures come from (skill, Process step 3): a city or company guide shows the
   // user's photographs, each with its source (credit), or generated illustrations only after the user said yes to them
@@ -702,6 +716,34 @@ const K = (() => {
     if (ok) return;
     const pics = [...(G.coverPhoto ? [["The cover photograph", G.coverPhoto]] : []), ...G.parts.filter((pt) => pt.art4 && pt.art4.src).map((pt) => [`Part ${pt.n}'s picture`, pt.art4])];
     pics.filter(([, p]) => !String(p.credit || "").trim()).forEach(([what]) => say(`${what} has no source: in a ${kind} guide every picture is the user's photograph, with credit ("<photographer> / <library>", from what the user told you; skill, Images)`));
+    pics.filter(([, p]) => !isBox(p.subject)).forEach(([what, p]) => say(`${what} ${p.subject ? "has a subject that isn't a box" : "has no subject"}: mark its main subject as subject: [left, top, right, bottom], fractions of the photo's width and height, and the kit frames the photo around it (skill, Images: "Frame each photo around its main subject")`));
+  }
+  // a photograph is framed around its main subject (design decision, December 2026). The photo fills its frame
+  // (object-fit: cover) and moves so its subject's centre sits at the centre of the part of the frame the reader sees: an
+  // opener's band, or on the cover the photo below the cover's words (from 32px under them). A frame that cuts the subject,
+  // or a cover subject that reaches up behind the words, stops the render: the photo can't hold that frame.
+  function framePhoto(img) {
+    const nw = img.naturalWidth, nh = img.naturalHeight, fw = img.clientWidth, fh = img.clientHeight;
+    if (!nw || !nh || !fw || !fh) return;   // a missing file: the render names it
+    const [x0, y0, x1, y1] = img.dataset.subject.split(",").map(Number), what = img.dataset.what;
+    const k = Math.max(fw / nw, fh / nh), sw = nw * k, sh = nh * k;
+    const words = img.closest(".cover") && img.closest(".page").querySelector(".cv");
+    const top = words ? words.getBoundingClientRect().bottom - img.getBoundingClientRect().top + 32 : 0;
+    const clamp = (v, lo) => Math.min(0, Math.max(lo, v));
+    const ox = clamp((fw / 2) - ((x0 + x1) / 2) * sw, fw - sw), oy = clamp((top + fh) / 2 - ((y0 + y1) / 2) * sh, fh - sh);
+    img.style.objectPosition = `${ox.toFixed(2)}px ${oy.toFixed(2)}px`;
+    const cut = [];
+    if (x0 * sw + ox < -1) cut.push("left");
+    if (x1 * sw + ox > fw + 1) cut.push("right");
+    if (y0 * sh + oy < top - 1) cut.push(words ? "top, behind the cover's words" : "top");
+    if (y1 * sh + oy > fh + 1) cut.push("bottom");
+    if (!cut.length) return;
+    const size = `the subject is ${Math.round((x1 - x0) * sw)} × ${Math.round((y1 - y0) * sh)} px at this size and the frame shows ${Math.round(fw)} × ${Math.round(fh - top)} px${words ? " below the cover's words" : ""}`;
+    say(`${what}: the frame cuts its main subject at the ${cut.join(" and ")} (${size}). Choose a tighter subject only if it still says the chapter; otherwise ask for another photo${words ? " with clean sky above its subject" : ""} (skill, Images: "Frame each photo around its main subject")`);
+  }
+  let framed = Promise.resolve();
+  function framePhotos() {
+    framed = Promise.all([...document.querySelectorAll("img[data-subject]")].map((img) => img.decode().catch(() => {}).then(() => framePhoto(img))));
   }
   // after the last layout: the pictures' source, every page reference placed, and one filled button per page
   function finalChecks() {
@@ -713,5 +755,6 @@ const K = (() => {
       if (n > 1) say(`Page ${pg.dataset.page} has ${n} filled buttons: one per page, where the reader is ready to act (skill, Pages: "Primary action")`);
     });
   }
-  return { build };
+  // framed: resolves once every photograph is framed around its subject (the page waits for it before it is ready)
+  return { build, get framed() { return framed; } };
 })();

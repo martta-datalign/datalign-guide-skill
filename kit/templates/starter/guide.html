@@ -11,6 +11,7 @@
   Promise.all(['400 16px "Work Sans"', '600 16px "Work Sans"', 'italic 400 16px "Work Sans"', '760 48px "Bricolage Grotesque"'].map((f) => document.fonts.load(f)))
     .then(() => { K.build(GUIDE); return document.fonts.ready; })
     .then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))))
+    .then(() => K.framed)
     .then(() => { document.body.dataset.ready = "1"; });
 </script>
 </body></html>

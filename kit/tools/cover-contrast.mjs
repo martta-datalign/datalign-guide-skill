@@ -55,6 +55,6 @@ for (const [k, v] of Object.entries(res)) {
   okBlack = okBlack && bOk; okWhite = okWhite && wOk;
   console.log(`${k.padEnd(7)} black ${v.black.toFixed(1)}:1 ${bOk ? "pass" : "FAIL"} · white ${v.white.toFixed(1)}:1 ${wOk ? "pass" : "FAIL"} (needs ${need}:1)`);
 }
-console.log(okBlack ? "Black ink passes." : okWhite ? "Use white ink: coverPhoto.ink = \"light\"." : "Neither ink passes: move the photo (coverPhoto.pos) or choose another.");
+console.log(okBlack ? "Black ink passes." : okWhite ? "Use white ink: coverPhoto.ink = \"light\"." : "Neither ink passes: choose another photo (its frame follows coverPhoto.subject).");
 await b.close();
 process.exit(okBlack || okWhite ? 0 : 1);
