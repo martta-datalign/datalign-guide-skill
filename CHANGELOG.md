@@ -40,7 +40,7 @@
 ## 0.4.0, December 2026
 
 Topic-guide illustrations: the agent finds the image tool itself and asks only when it finds none.
-- It checks, in order, for GPT's own image tool (Codex or ChatGPT), a connected Figma, then a connected Pencil, uses the first it finds and says which.
+- It checks, in order, for GPT's own image tool (Codex or ChatGPT), then a connected Figma, uses the first it finds and says which.
 - With none connected, it asks what the user has. With no image tool at all, it no longer suggests installing one: it writes a prompt for every picture (where it goes, the brief, the prompt, the shape, the file name to save) to `images/prompts.md` and in its reply, renders the proof without pictures meanwhile, and reviews each picture before placing it.
 - Figma: one team with a Full seat is used without asking; with several, the agent asks which.
 - README and `doctor`: an image tool is optional; without one, topic guides come with prompts.
@@ -56,10 +56,10 @@ Slots for copy the kit couldn't hold before, found on a test guide:
 
 ## 0.2.0, December 2026
 
-- Topic-guide illustrations come only from GPT's image model: GPT's own tool in Codex or ChatGPT, otherwise Figma (which uses GPT's model), otherwise Pencil (pen.dev) for people without Figma, and ready-to-paste ChatGPT prompts only when none of these works. Other models' own pictures were far worse.
+- Topic-guide illustrations come only from GPT's image model: GPT's own tool in Codex or ChatGPT, otherwise Figma (which uses GPT's model), and ready-to-paste ChatGPT prompts only when neither works. Other models' own pictures were far worse.
 - Reference images (`references/images.md`): three style references for prompts, three rejected images with the reason each was rejected, and five page proofs of a correct cover, opener, article, "Take action" list and back cover.
 - Sample guide: a real cover illustration, and the opener's flat top now fades into the page as the rules say.
-- README: "Connect Figma" is now "Illustrations for topic guides", with the Pencil steps.
+- README: "Connect Figma" is now "Illustrations for topic guides".
 
 ## 0.1.1, December 2026
 
