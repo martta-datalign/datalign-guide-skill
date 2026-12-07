@@ -13,7 +13,7 @@ It runs inside an AI agent on your computer: **Claude Code** (the Code tab in th
 | A Mac | Windows should work (use PowerShell instead of Terminal), but it hasn't been tested yet |
 | Node.js 18 or later | Check in Terminal with `node -v`. If it's missing or older, install the LTS version from [nodejs.org](https://nodejs.org) |
 | Claude Code, Codex or Cursor | Installed and signed in |
-| An image tool, for topic guides (optional) | Codex, Figma (with a Full seat) or Pencil. Without one, you get a prompt for every picture to make in ChatGPT. See [Illustrations](#illustrations-for-topic-guides) |
+| An image tool, for topic guides (optional) | Codex or Figma (with a Full seat): both draw with GPT's image model, which every illustration uses. Without either, you get a prompt for every picture to make in ChatGPT. See [Illustrations](#illustrations-for-topic-guides) |
 
 ## Install
 
@@ -38,14 +38,13 @@ The installer:
 
 ### Illustrations for topic guides
 
-Topic guides (retirement, pensions, financial wellness, …) get generated illustrations, always from GPT's image model. The agent looks for an image tool on your computer and uses the first one it finds:
+Topic guides (retirement, pensions, financial wellness, …) get generated illustrations, always from GPT's image model: we recommend it to everyone, because the guides' illustration style was tuned on it. The agent looks for a way to reach it on your computer and uses the first one it finds:
 1. **Codex**: GPT's own image tool. Nothing to set up.
 2. **Figma**, connected to your agent. Its image generation uses GPT's model. The agent creates a new draft file on a Figma team where you have a Full seat, and the pictures use that team's AI credits (a View seat can't create files, and a free plan can't use the GPT image models). To connect it to Claude Code:
    1. In Terminal: `claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user`
    2. In Claude Code, type `/mcp`, choose **figma** and sign in.
-3. **Pencil** (pen.dev), connected to your agent. It needs Node 22.19 or later: run `npm install -g @pen.dev/cli`, turn on your agent in Pencil's Settings → MCP, then restart the agent.
 
-If it finds none, it asks what you have. With no image tool at all, there's nothing to install: the agent gives you a ready-to-paste prompt for every picture, also saved in `images/prompts.md` in the guide folder. Make the pictures in ChatGPT, send them back, and the agent checks and places them.
+If it finds neither, it asks whether you have Figma. Without it, there's nothing to install: the agent gives you a ready-to-paste prompt for every picture, also saved in `images/prompts.md` in the guide folder. Make the pictures in ChatGPT (GPT's image model again), send them back, and the agent checks and places them.
 
 City guides and company guides use photographs you provide, so they don't need any of this. A company guide is written for one company's employees and is set in the city where they work, for example a company headquartered in Seattle gets Seattle. Its photographs show that city, never the company's offices or logo.
 
@@ -96,7 +95,7 @@ Run the update now and then: new versions bring fixes and new rules ([CHANGELOG.
 | `npx` says the repository isn't found | Check the command is exactly `npx github:martta-datalign/datalign-guide-skill` |
 | "The browser didn't start" | Run the install command again. On a network that blocks the browser download, install Google Chrome: the installer falls back to it |
 | The agent doesn't seem to know the skill | Start a new Claude Code or Codex session after installing |
-| No illustrations, only prompts | The agent found no image tool. Make the pictures from the prompts in `images/prompts.md`, or connect Figma or Pencil (see [Illustrations](#illustrations-for-topic-guides)) and start a new session |
+| No illustrations, only prompts | The agent found no image tool. Make the pictures in ChatGPT from the prompts in `images/prompts.md`, or connect Figma (see [Illustrations](#illustrations-for-topic-guides)) and start a new session |
 | Figma refuses to generate images | Choose a Figma team where you have a Full seat and AI credits |
 | Anything else | Run the `--check` command and send its output to the design team, who maintain the skill |
 

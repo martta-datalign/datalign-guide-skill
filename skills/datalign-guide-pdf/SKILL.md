@@ -41,22 +41,22 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
    │     Never search the web for photos yourself: you cannot know their licence.
    └── Neither: a topic guide (retirement, high net worth, pensions, financial wellness), including
          one that only mentions a city or a company in an example → generated illustrations.
-         Find the image tool yourself; ask only when you find none (design decision, December 2026):
-         ├── You are GPT (Codex or ChatGPT) with your own image tool → use it. Only GPT: any other
-         │     model's own pictures came out far worse, and you never draw illustrations in code.
-         ├── Figma's tools are loaded here (`generate_image`) → generate there (Images, "Generating
-         │     in Figma"). Figma's images come from GPT's model too.
-         ├── Pencil's tools are loaded here, with an image tool → generate there (Images,
-         │     "Generating in Pencil").
-         └── None of these → ask once, with the theme question: "I can't find an image tool
-               connected here. Do you have Figma (with a Full seat) or Pencil? If not, I'll give you
-               a prompt for every picture to make in ChatGPT."
-               ├── Figma or Pencil → give the steps to connect it (README, "Illustrations for topic
-               │     guides") and wait.
-               └── Neither, or only ChatGPT in a browser → a prompt for every picture (Images,
+         Every picture comes from GPT's image model, for every user (design decision, December
+         2026): the style was tuned on it, and other models' pictures came out far worse. Find the
+         way to reach it yourself; ask only when you find none:
+         ├── You are GPT (Codex or ChatGPT) with your own image tool → use it. Never draw
+         │     illustrations in code.
+         ├── Figma's tools are loaded here (`generate_image`) → generate there with GPT's model
+         │     (Images, "Generating in Figma").
+         └── Neither → ask once, with the theme question: "I can't find an image tool connected
+               here. Do you have Figma with a Full seat? If not, I'll give you a prompt for every
+               picture to make in ChatGPT."
+               ├── Figma → give the steps to connect it (README, "Illustrations for topic guides")
+               │     and wait.
+               └── No Figma, or only ChatGPT in a browser → a prompt for every picture (Images,
                      "Prompts instead of pictures"). Never ask them to install a tool first.
-         More than one found → take the first in this order. Say which tool you are using when you
-         confirm the plan, so the user can redirect you.
+         Both found → GPT's own tool first. Never suggest an image tool that doesn't use GPT's
+         model. Say which tool you are using when you confirm the plan, so the user can redirect you.
    ```
    State your judgement in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"; "Judged a company guide for Fernwick Freight employees, set in Seattle, where the company has its headquarters"), so a wrong call is easy to spot. Then follow "Images".
 4. **Sort the content** into page types (Sorting the content).
@@ -107,12 +107,12 @@ Read the page before and after each page you set. Give each page one reading tas
 - **Article page.** Headline, lead, at most one exhibit, then the rest of the content's text, then sources. When the content interleaves paragraphs, subheads, lists, the exhibit and a "Take action" list, keep its order exactly (in the kit, a topic's `body`) rather than forcing it into lead, exhibit, rest.
 - **"Take action" and other tick lists inside an article.** The content's own label in Semibold, then each item with an empty tick box hanging at the rail and its first sentence in Semibold, as the content sets it. No tinted box behind it: 48 pt of space above sets it apart.
 - **Checklist.** A checklist the reader takes to a meeting (the questions to ask an advisor) fits on one page with its headline, lead and link whenever it can, so it prints as one sheet to bring along (design decision, December 2026). Questions in the checklist size (Spacing); when the page cannot hold it all, the whole list moves overleaf together and never breaks. One shared notes area when room is left. Give a worksheet more pages only when each question needs its own space to write.
-- **Primary action.** One filled button per page, only where the reader is ready to act: approved accent fill, white Work Sans Semibold text, a short action verb, at least 36 pt tall, the whole rectangle clickable. Place advisor matching after the reader has context, for example on the page that follows the checklist. Chapter navigation and sources stay text links.
-- **Disclosures.** The complete text, white type on the theme's darkest stop.
-- **Back cover.** The theme colour with a light, high-contrast button and the contact lines.
+- **Primary action.** One filled button per page, only where the reader is ready to act: approved accent fill, white Work Sans Semibold text, a short action verb, at least 36 pt tall, the whole rectangle clickable (in an article, the kit's `button` block; the render stops when a page has two). Place advisor matching after the reader has context, for example on the page that follows the checklist. Chapter navigation and sources stay text links.
+- **Disclosures.** The complete text, white type on the theme's darkest stop. Longer than a page, it runs on overleaf between paragraphs, never inside one, under the same heading.
+- **Back cover.** The theme colour with a light, high-contrast button and the contact lines. Its headline follows the question-page rule (Type): Bricolage for six words or fewer, a longer sentence in Work Sans Semibold.
 - **QR code to the Datalign form** (back cover, when the user said yes in Process step 2). It opens https://match.datalignadvisory.com; the kit draws that one fixed code as vector squares, so never paste a picture of a QR code or make a new one. 90 pt square (1.25 in): smaller prints fail to scan. Its colour (design decision, December 2026) must reach 4.5:1 against the page behind it: WCAG asks 3:1 for graphics, but a camera has to read this one, and the back cover isn't always the same colour. Within that, it keeps the page balanced by adding no new colour: it takes the colour of what it sits beside (the button's fill, or the footer's ink in the corner), else the headline's ink, which always passes. The kit chooses and records the ratio; check it reads as one pair with its neighbour. It sits on the right rail beside the button, tops level, or, when that would come within 24 px of the text, in the bottom corner level with the footer's last line. If neither place is clear the render fails: tell the user rather than shrinking it. No caption: the button beside it already says where it leads.
 - **Bylines** (who made the guide and who reviewed it; design decision, December 2026): side by side on the two-column grid, each with its label (Semibold 12 / 16), name (Semibold 14 / 22, the body size: a name is not a figure) and role (Regular 12 / 16). The photo the copy supplies of the person named sits in a 40 pt circle beside the name; a team carries the Datalign mark there instead. Use only that photo, never a stock or generated face, and ask for the original when the copy's is small (under about 170 px it prints soft).
-- **Running head and footer.** On reading pages: the Datalign logo in black on the left rail, the chapter name in gray at the right rail; the footer carries the page number only. The logo is pure black on white and pure white on dark.
+- **Running head and footer.** On reading pages: the Datalign logo in black on the left rail, the chapter name in gray at the right rail (front matter, before the first chapter, has no chapter name: the logo alone); the footer carries the page number only. The logo is pure black on white and pure white on dark.
 
 ## Exhibits
 
@@ -184,8 +184,8 @@ Bricolage Grotesque for short display moments: the cover, chapter titles, short 
 |---|---|---|
 | Guide title on the cover | Bricolage Grotesque 760 | 60 / 58 |
 | Chapter title on an opener | Bricolage Grotesque 760 | 54 / 56 |
-| Question page, six words or fewer | Bricolage Grotesque 760 | 54 / 56 |
-| Quotation, or a question longer than six words | Work Sans Semibold 600 | 48 / 48, tracking −3% |
+| Question page or back-cover headline, six words or fewer | Bricolage Grotesque 760 | 54 / 56 |
+| Quotation, or a question or back-cover headline longer than six words | Work Sans Semibold 600 | 48 / 48, tracking −3% |
 | Contents, article and checklist headline | Work Sans Semibold 600 | 36 / 41 |
 | Hero figure: the answer, and the figures it is compared with | Bricolage Grotesque 760 | 48 / 52 |
 | Supporting figure, a line of a sum | Work Sans Semibold 600 | 20 / 24 |
@@ -253,8 +253,6 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 - A chapter opener whose text runs long gets a shorter band (the kit crops the picture around its middle). Brief that picture with the subject in the middle third of its height.
 
 **Generating in Figma**, when the Figma MCP is connected: create a new draft design file on a team where the user has a Full seat (its AI credits pay for every image). `whoami` lists their teams and seats: with one such team, use it; with several, ask which one; then `generate_image` with model `gpt-image-2.5-sunburst`, one call per image. A call can time out while the image is still made: list the file's frames before generating again, and fetch a finished frame with `download_assets`. Download every image at once (the links expire in 7 days), keep the PNG, place a JPEG at quality 90 (a guide with five PNGs weighed 11.7 MB, with JPEGs 2.2 MB). The output is 1536 px wide: fine on screen, soft in print, so say so in the hand-off. A Free Weave plan cannot run the GPT image models.
-
-**Generating in Pencil**, when its tools are loaded: Pencil (pen.dev) is an AI design tool that connects to Claude Code and Codex through MCP. Generate with its image tool and the same prompt.
 
 **Prompts instead of pictures**, when no image tool is connected and the user has none to connect. Write a prompt for every picture, so they can make the pictures themselves or pass the job to a colleague:
 1. Brief each picture as for any other source (Brief every image) and build its prompt from the template above.

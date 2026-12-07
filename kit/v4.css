@@ -328,3 +328,8 @@ table.tb { width: 100%; border-collapse: collapse; }
 .by-n { font-weight: 600; font-size: 18.667px; line-height: 29.333px; }   /* the name: 14 / 22 Semibold */
 .by-t .r-small { margin-top: 2px; }
 .u-byline { margin-top: 37.5px; }                                    /* 48 pt: a change of task */
+
+/* layout fixes (0.8.0) */
+.figs-rows > .figs + .figs { margin-top: 32px; }                     /* figures stacked in rows: 24 pt from one row to the next */
+.u-button { margin-top: 32px; }                                      /* the page's one button: 24 pt after the text, as on the cover */
+.bk .bk-h { color: #fff; width: var(--measure); }                    /* the back cover's headline, Bricolage or (over six words) Work Sans */

@@ -31,7 +31,7 @@ Themes: the 20 names in `references/theme-palettes.md` (case doesn't matter).
 
 `content.js` defines `GUIDE`. Copy goes in exactly as approved; HTML is allowed inside strings (`<b>`, `<br>`, `<sup>1</sup>`, links). Mark every line you wrote yourself with `// PROPOSED: <why>` and list it in `GUIDE.PROPOSED`.
 
-A page the copy cites ("under the payoff assumptions on page 5") is written `[[page:<id>]]` in a paragraph or note: the kit puts in that article's real page, linked. The copy's number belonged to its own layout; say in the hand-off which number changed. Titles never break a hyphenated compound ("up-and-comers") at its hyphen: the kit keeps it on one line.
+A page the copy cites ("under the payoff assumptions on page 5") is written `[[page:<id>]]` anywhere in the copy (a paragraph, note, caption, figure, table, source or the disclosures): the kit puts in that page's real number, linked. `[[last:<id>]]` is an article's last page, for a range the copy cites ("pages [[page:gifts]]–[[last:gifts]]"). The id is an article's, a statement page's, `contents`, `disclosures`, `back`, or `part<n>` for a chapter opener; a reference the kit can't place stops the render. The copy's number belonged to its own layout; say in the hand-off which number changed. Titles never break a hyphenated compound ("up-and-comers") at its hyphen: the kit keeps it on one line.
 
 ### GUIDE
 
@@ -54,10 +54,10 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 |---|---|
 | `{ type: "cover" }`, `{ type: "contents" }` | Cover; contents with page ranges worked out from the final pages |
 | `{ type: "opener", part: n }` | Chapter opener |
-| `{ type: "topic", id, part?, headline, summary?, body: [ … ] }` | An article. `id` is unique (letters, digits, hyphens); `part` sets the running head; leave `part` out for front matter. `summary`: the article's one-line description when the copy's contents gives one; then the contents lists every article, with its summary, under its chapter |
+| `{ type: "topic", id, part?, headline, summary?, body: [ … ] }` | An article. `id` is unique (letters, digits, hyphens); `part` sets the running head; leave `part` out for front matter (its running head is the logo alone). A headline that asks a question gets its own page when the article doesn't fit one page and the answer then does: the kit decides, never set it by hand. `summary`: the article's one-line description when the copy's contents gives one; then the contents lists every article, with its summary, under its chapter |
 | `{ type: "statement", id, part?, text, by? }` | Question or statement page, 20 words or fewer; `by` is the attribution |
-| `{ type: "disclosures", title, paras: [ … ] }` | Disclosures, white on the theme's darkest colour |
-| `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ], qr? }` | Back cover; `cols` are office columns, first line semibold; `qr: true` adds the QR code to the Datalign form (skill, Pages: colour and place are the kit's) |
+| `{ type: "disclosures", title, paras: [ … ] }` | Disclosures, white on the theme's darkest colour. One item for the whole text: longer than a page, it runs on overleaf between paragraphs under the same heading |
+| `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ], qr? }` | Back cover; `cols` are office columns, first line semibold; `qr: true` adds the QR code to the Datalign form (skill, Pages: colour and place are the kit's). The headline is set in Bricolage up to six words, in Work Sans Semibold when longer |
 
 ### A topic's `body`, in the content's own order
 
@@ -72,16 +72,17 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "callout", text }` | A set-off definition or quotation longer than 20 words |
 | `{ type: "byline", items: [{ lab, name, txt?, photo?, mark? }] }` | Who made and who reviewed the guide, side by side: `lab` ("Created by"), `name`, `txt` (the role); `photo` is the copy's photo of that person in `images/`, shown in a circle; `mark: true` puts the Datalign mark there for a team |
 | `{ type: "note", text }` | A note that qualifies the paragraph above it (a model's assumptions), in the notes style; it never sits on a different page from that paragraph |
+| `{ type: "button", label, url? }` | The page's one filled button, where the reader is ready to act; `url` is the copy's own address (default `ctaUrl`). Two buttons on one page stop the render |
 | `{ type: "exhibit", label?, caption?, hold?, note?, blocks: [ … ] }` | The article's one exhibit. `label` only when the copy cites it ("Figure 3."); `note` carries notes and sources (`<br>` between them) |
 | `{ type: "sources", items: [{ n, html }] }` | Footnotes at the foot of the article's last page; `n` matches the `<sup>` in the text |
 
 ### Exhibit blocks
 
-A worked example of every chart, with its numbers: `~/.datalign-guide/examples/charts/content.js`.
+A worked example of every chart, with its numbers: `~/.datalign-guide/examples/charts/content.js`. Page references, the button, front matter, figures in rows and disclosures that run on: `~/.datalign-guide/examples/layout/content.js`.
 
 | Block | Shape |
 |---|---|
-| `{ type: "figs", size?: "s", items: [{ lab?, val, txt?, answer? }] }` | Key figures (1–3); `answer: true` takes the accent (one per exhibit); `size: "s"` for supporting figures. Figures share a baseline |
+| `{ type: "figs", size?: "s", cols?, items: [{ lab?, val, txt?, answer? }] }` | Key figures (1–3); `answer: true` takes the accent (one per exhibit); `size: "s"` for supporting figures. Figures share a baseline; with `cols` below the number of figures (`cols: 1` beside a table) they stack in rows, 24 pt apart |
 | `{ type: "table", head?, over?: { span, text }, rows, widths?, right?, rowh?, em?, total? }` | Table. `widths` in px summing to 677.33; `right`: indexes of numeric columns; `rowh`: first column as row heads; `em`: accented columns; `total`: last row is a total. A `<br>` in a cell separates entries; `<span class="dim">…</span>` adds a grey description |
 | `{ type: "columns", cols: [{ k, title, items: [{ h, bullets }] }] }` | A framework in three columns (Step 1, 2, 3) |
 | `{ type: "line", xMax, step, yMax, yTicks, xTicks, xLabel, yLabel, series: [{ pts, end, label, answer? }], aside? }` | Line chart; values written at the line ends. Redraw only from the source's own data or stated assumptions |
@@ -98,6 +99,8 @@ A worked example of every chart, with its numbers: `~/.datalign-guide/examples/c
 | `OVER by …` on a page | A single block taller than a page (a very long table or list) can't move: check it splits (tables break between rows; lists between items). Never change type sizes |
 | `Missing file: …/images/…` | The picture isn't in `images/` under that name |
 | `✗ Script errors on the page: Chart "…": prints … but is drawn from …` | A chart's printed value and its number `n` disagree, or a stacked row's parts don't add up to its total. Check both against the copy; never change the copy's figure to match |
+| `✗ Script errors on the page: Page reference [[page:…]] can't be placed` | The id names no page: use an article's id, a statement page's, `contents`, `disclosures`, `back` or `part<n>`, spelt as in `content.js` |
+| `✗ Script errors on the page: Page N has 2 filled buttons` | One button per page (skill, Pages: "Primary action"): keep the one where the reader is ready to act and set the others as text links |
 | `✗ … Type 3` | A font isn't from the kit: the guide must use `_kit/fonts` |
 | `✗ … over the 10 MB email limit` | Save pictures as JPEG at quality 90 |
 | `The browser didn't start` | Run `doctor.mjs`; if it still fails, ask the user to run the install command |

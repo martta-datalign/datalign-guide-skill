@@ -4,14 +4,18 @@
 const K = (() => {
   const logo = (cls = "logo") => `<span class="${cls}">${window.LOGO_MONO}</span>`;
   let G = null, pageNo = 0;
-  const pages = [], ids = {};
+  const pages = [], ids = {}, pageIds = new Set();
   const pad = (n) => String(n).padStart(2, "0");
+  // the kit's checks: each message once, and any message stops the render
+  const errs = new Set();
+  const say = (msg) => { if (!errs.has(msg)) { errs.add(msg); console.error(msg); } };
 
-  // folio: "foot" (bottom right), "top" (upper right, for pages whose image reaches the bottom), or none
+  // folio: "foot" (bottom right), "top" (upper right, for pages whose image reaches the bottom), or none.
+  // rh: the running head of a reading page, the logo with the chapter name ("" for front matter: the logo alone)
   function shell({ id, cls = "", style = "", rh = null, folio = "foot", inner }) {
     pageNo += 1;
-    if (id) ids[id] = pageNo;
-    const rhHtml = rh ? `<div class="rh">${logo()}<span class="ch">${rh}</span></div>` : "";
+    if (id) { ids[id] = pageNo; pageIds.add(id); }
+    const rhHtml = rh !== null ? `<div class="rh">${logo()}<span class="ch">${rh}</span></div>` : "";
     const f = folio === "foot" ? `<div class="ft">${pad(pageNo)}</div>` : folio === "top" ? `<div class="folio-top">${pad(pageNo)}</div>` : "";
     pages.push(`<section class="page ${cls}" style="${style}" id="pg-${pageNo}" data-page="${pageNo}">${rhHtml}${inner}${f}</section>`);
   }
@@ -24,10 +28,26 @@ const K = (() => {
   const takeaway = (t) => !t ? "" : `<p class="r-body measure takeaway">${t.lead}${t.rest ? ` ${t.rest}` : ""}</p>`;
   // the copy's edition or date line ("U.S. edition / December 2026"): upper right on the cover, opposite the logo
   const coverMeta = () => G.coverMeta ? `<span class="cv-meta">${G.coverMeta}</span>` : "";
-  // a page cross-reference in the copy ("page 5") is written [[page:<id>]]: it becomes the real page number, linked,
-  // because pages move when articles split (worked out on the second build pass, when every id has its page)
-  const refs = (html) => String(html).replace(/\[\[page:([\w-]+)\]\]/g, (m, id) => `<a class="pref" href="#pg-${ids[id] || 0}">${ids[id] || "?"}</a>`);
+  // a page the copy cites ("page 5") is written [[page:<id>]], or [[last:<id>]] for the last page of an article (a range,
+  // "pages 12–[[last:gifts]]"), anywhere in the copy: in every render it becomes the real page number, linked, because
+  // pages move when articles split. A reference the kit can't place stops the render (finalChecks)
+  const lastPage = (id) => Math.max(0, ...Object.keys(ids).filter((k) => k === id || (k.startsWith(id) && /^-[b-z]$/.test(k.slice(id.length)))).map((k) => ids[k]));
+  function resolveRefs(root) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    while (walk.nextNode()) if (/\[\[(page|last):/.test(walk.currentNode.nodeValue)) hits.push(walk.currentNode);
+    hits.forEach((t) => {
+      const span = document.createElement("span");
+      span.innerHTML = t.nodeValue.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\[\[(page|last):([\w-]+)\]\]/g, (m, kind, id) => {
+        const n = kind === "page" ? ids[id] : lastPage(id);
+        return n ? `<a class="pref" href="#pg-${n}">${n}</a>` : m;
+      });
+      t.replaceWith(...span.childNodes);
+    });
+  }
   const cta = (c) => c ? `<p class="r-body measure takeaway"><a class="semi" href="${G.ctaUrl}">${c}</a></p>` : "";
+  // a source note never sits alone on a page: the unit before it gets "kn" (keep with next), so it moves overleaf too
+  const keepNext = (html) => html.replace(/class="([^"]*)"/, (m, c) => (/\bkn\b/.test(c) ? m : `class="${c} kn"`));
 
   // a question page: Bricolage for six words or fewer; a quotation or a longer question in Work Sans Semibold
   const qText = (html, quote) => {
@@ -100,9 +120,17 @@ const K = (() => {
 
   /* ------------------------------ blocks ------------------------------ */
   const B = {
-    // hero figures (size "s": supporting figures): label above in Semibold 12, the figure, a caption below in 12
-    figs: (b) => `<div class="figs" style="grid-template-columns:repeat(${b.cols || b.items.length}, ${b.items.length === 1 ? "var(--measure)" : b.items.length === 2 ? "325.333px" : "208px"})">${b.items.map((f) =>
-      `<div class="fig">${f.lab ? `<div class="lab r-label">${f.lab}</div>` : ""}<div class="val ${b.size === "s" ? "r-figure-s" : "r-figure"} ${f.answer ? "answer" : ""}">${minus(f.val)}</div>${f.txt ? `<div class="txt r-small ${f.answer && f.lab ? "answer-cap" : ""}">${f.txt}</div>` : ""}</div>`).join("")}</div>`,
+    // hero figures (size "s": supporting figures): label above in Semibold 12, the figure, a caption below in 12.
+    // With fewer columns than figures (cols), they stack in rows 24 pt apart; each row shares one baseline
+    figs: (b) => {
+      const cols = b.cols || b.items.length;
+      const row = (items) => `<div class="figs" style="grid-template-columns:repeat(${cols}, ${b.items.length === 1 ? "var(--measure)" : b.items.length === 2 ? "325.333px" : "208px"})">${items.map((f) =>
+        `<div class="fig">${f.lab ? `<div class="lab r-label">${f.lab}</div>` : ""}<div class="val ${b.size === "s" ? "r-figure-s" : "r-figure"} ${f.answer ? "answer" : ""}">${minus(f.val)}</div>${f.txt ? `<div class="txt r-small ${f.answer && f.lab ? "answer-cap" : ""}">${f.txt}</div>` : ""}</div>`).join("")}</div>`;
+      if (cols >= b.items.length) return row(b.items);
+      const rows = [];
+      for (let i = 0; i < b.items.length; i += cols) rows.push(row(b.items.slice(i, i + cols)));
+      return `<div class="figs-rows">${rows.join("")}</div>`;
+    },
     ledger: (b) => `<div class="ledger r-body">${b.rows.map((r) => `<div class="r ${r.kind || ""} ${r.accent ? "accent" : ""}"><span class="k">${r.k}${r.small ? `<small>${r.small}</small>` : ""}</span><span class="v">${minus(r.v)}</span></div>`).join("")}</div>`,
     // options compared on one number: a two-column table, the numbers on one right edge
     rows: (b) => `<table class="tb rows">${b.hd ? `<thead><tr class="hd"><th></th><th class="num">${b.hd}</th></tr></thead>` : ""}<tbody>${b.rows.map((r) =>
@@ -116,7 +144,10 @@ const K = (() => {
     columns: (b) => `<div class="cols3">${b.cols.map((c) => `<div class="col"><div class="col-k r-label">${c.k}</div><div class="col-t">${c.title}</div>${c.items.map((it) => `<div class="ci"><div class="ci-h">${it.h}</div>${(it.bullets || []).map((x) => `<div class="ci-b">${x}</div>`).join("")}</div>`).join("")}</div>`).join("")}</div>`,
     callout: (b) => `<p class="callout measure">${b.text}</p>`,
     // a note that qualifies the paragraph above it (a model's assumptions), in the notes style
-    note: (b) => `<p class="r-note measure">${refs(b.text)}</p>`,
+    note: (b) => `<p class="r-note measure">${b.text}</p>`,
+    // the page's one filled button, where the reader is ready to act (skill, Pages: "Primary action"); the copy's own
+    // address, else the guide's ctaUrl
+    button: (b) => `<div class="act"><a class="btn btn-accent" href="${b.url || G.ctaUrl}">${b.label}</a></div>`,
     // a subhead inside an article (the content's own third-level heading)
     sub: (b) => `<h3 class="r-body sub measure">${b.text}</h3>`,
     // "Take action": the content's label, then boxes to tick, each with its bold first sentence
@@ -265,15 +296,15 @@ const K = (() => {
           if (typeof it === "string") {
             // a paragraph that introduces what follows (it ends with a colon) never ends a page
             const kn = /:$/.test(it.replace(/<[^>]+>/g, "").trim()) ? " kn" : "";
-            add(`<p class="r-body measure${firstPara ? " lead" : ""}${kn}">${refs(it)}</p>`, bi); firstPara = false; return;
+            add(`<p class="r-body measure${firstPara ? " lead" : ""}${kn}">${it}</p>`, bi); firstPara = false; return;
           }
           if (it.type === "exhibit") { exhibitPieces2(it).forEach((x) => add(x, bi)); return; }
           // a note qualifies the paragraph above it: that paragraph never ends a page, so the two always share one
-          if (it.type === "note" && out.length > 1) out[out.length - 1] = out[out.length - 1].replace(/class="([^"]*)"/, (m, c) => (/\bkn\b/.test(c) ? m : `class="${c} kn"`));
+          if (it.type === "note" && out.length > 1) out[out.length - 1] = keepNext(out[out.length - 1]);
           // sources normally sit at the foot of the page; when another article runs on below, they stay with their own text
           if (it.type === "sources") {
             // a source note never sits alone on a page: whatever comes before it moves overleaf with it
-            if (out.length > 1) out[out.length - 1] = out[out.length - 1].replace(/class="([^"]*)"/, (m, c) => (/\bkn\b/.test(c) ? m : `class="${c} kn"`));
+            if (out.length > 1) out[out.length - 1] = keepNext(out[out.length - 1]);
             add(sources(it.items).replace('class="sources', `class="sources${it.inline ? " inline" : ""}`), bi); return;
           }
           // the next article, run on below the last one: its headline never ends a page and moves with its first paragraph
@@ -291,6 +322,13 @@ const K = (() => {
         });
         p.unitCount = out.length;
         const units = out.map((u, i) => u.replace(/^<(\w+)/, `<$1 data-u="${i}"`));
+        // a question headline over an article too long for one page gets its own page when the answer then fits the next
+        // one, which doesn't repeat it (p.split, set by build); when the answer doesn't fit either, the article flows
+        if (p.split && q && !p.flow) {
+          shell({ id: p.id, cls: "qp", inner: `<div class="q">${qText(p.headline)}</div>` });
+          page("b", units.slice(1).join(""), true);
+          return;
+        }
         const cuts = [0, ...(p.flow || []), units.length];
         for (let k = 0; k + 1 < cuts.length; k += 1) page(k ? String.fromCharCode(97 + k) : "", units.slice(cuts[k], cuts[k + 1]).join(""), k > 0);
         return;
@@ -299,9 +337,13 @@ const K = (() => {
       // It keeps its headline on the first page: a question page only earns its place when the answer then fits one page.
       if (p.flow) {
         const lp = !p.lede ? [] : Array.isArray(p.lede) ? p.lede : [p.lede];
-        const units = [H, ...lp.map((x, i) => `<p class="r-body measure ${i ? "" : "lead"}">${x}</p>`), ...exhibitPieces(p),
-          blocks(p.blocks), takeaway(p.takeaway), cta(p.cta), sources(p.sources)]
-          .filter((u) => u && u.trim()).map((u, i) => u.replace(/^<(\w+)/, `<$1 data-u="${i}"`));
+        const colon = (x) => (/:$/.test(String(x).replace(/<[^>]+>/g, "").trim()) ? " kn" : "");
+        const list = [H, ...lp.map((x, i) => `<p class="r-body measure ${i ? "" : "lead"}${colon(x)}">${x}</p>`), ...exhibitPieces(p),
+          blocks(p.blocks), takeaway(p.takeaway), cta(p.cta)].filter((u) => u && u.trim());
+        const src = sources(p.sources);
+        if (src) { if (list.length > 1) list[list.length - 1] = keepNext(list[list.length - 1]); list.push(src); }
+        const units = list.map((u, i) => u.replace(/^<(\w+)/, `<$1 data-u="${i}"`));
+        p.unitCount = units.length;
         const cuts = [0, ...p.flow, units.length];
         for (let k = 0; k + 1 < cuts.length; k += 1) page(k ? String.fromCharCode(97 + k) : "", units.slice(cuts[k], cuts[k + 1]).join(""), k > 0);
         return;
@@ -310,21 +352,30 @@ const K = (() => {
       // a headline that asks a question gets its own page, and the next page answers it without repeating it
       if (q) {
         shell({ id: p.id, cls: "qp", inner: `<div class="q">${qText(p.headline)}</div>` });
-        if (p.split === 1) { page("b", L + X + R, true); return; }
-        if (R.trim()) { page("b", L + X, true); page("c", R, true); } else { page("b", L, true); page("c", X, true); }
+        page("b", L + X + R, true);
         return;
       }
       // any other headline: the article simply continues overleaf
       if (R.trim()) { page("", H + L + X); page("b", R, true); } else { page("", H + L); page("b", X, true); }
     },
+    // the complete text; longer than a page, it runs on overleaf between paragraphs under the same heading (p.flow, set
+    // by build), never inside one
     disclosures(p) {
-      shell({ id: p.id || "disclosures", cls: "discl", inner: `<div class="body"><h2 class="r-head">${p.title || "Disclosures"}</h2>${p.paras.map((x) => `<p>${x}</p>`).join("")}</div>` });
+      const head = `<h2 class="r-head">${p.title || "Disclosures"}</h2>`;
+      const units = p.paras.map((x, i) => `<p data-u="${i}">${x}</p>`);
+      const cuts = [0, ...(p.flow || []), units.length];
+      for (let k = 0; k + 1 < cuts.length; k += 1) {
+        const id = k ? `${p.id}-${String.fromCharCode(97 + k)}` : p.id;
+        shell({ id, cls: "discl", inner: `<div class="body" data-topic="${id}">${head}${units.slice(cuts[k], cuts[k + 1]).join("")}</div>` });
+      }
     },
     back(p) {
+      // the headline follows the question-page rule: Bricolage for six words or fewer, a longer sentence in Work Sans Semibold
+      const words = String(p.headline).replace(/<[^>]+>/g, " ").trim().split(/\s+/).length;
       shell({ id: p.id || "back", cls: "back", folio: "none", inner: `
         ${logo()}${p.site ? `<span class="site">${p.site}</span>` : ""}
         <div class="bk">
-          <h2 class="r-display">${p.headline}</h2>
+          <h2 class="bk-h ${words > 6 ? "r-quote" : "r-display"}">${p.headline}</h2>
           ${p.text ? `<p class="r-body text1">${p.text}</p>` : ""}
           ${p.lines ? `<div class="r-body lines">${p.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
           ${p.qr ? `<div class="bk-act">${p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}<a class="bk-qr" href="${QR.url}" aria-label="Open the Datalign form">${qrSvg()}</a></div>`
@@ -384,7 +435,7 @@ const K = (() => {
       const out = [];
       pg.querySelectorAll(".bk .btn, .logo, .site").forEach((el) => out.push(el.getBoundingClientRect()));
       // headline and text by their lines; the columns and the footer as one block each, since the eye reads them as one
-      pg.querySelectorAll(".bk .r-display, .bk .r-body, .bk-cols, .bk-foot").forEach((el) => {
+      pg.querySelectorAll(".bk .bk-h, .bk .r-body, .bk-cols, .bk-foot").forEach((el) => {
         const lines = [];
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         while (walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(walk.currentNode); lines.push(...[...r.getClientRects()].filter((b) => b.width)); }
@@ -408,7 +459,7 @@ const K = (() => {
       const rgbOf = (c) => { const m = String(c).match(/[\d.]+/g); return m && !(m.length > 3 && Number(m[3]) === 0) ? m.slice(0, 3).map(Number) : null; };
       const bg = lum(rgbOf(getComputedStyle(pg).backgroundColor) || [255, 255, 255]);
       const ratio = (c) => { const l = lum(c); return (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05); };
-      const btn = pg.querySelector(".bk .btn"), foot = pg.querySelector(".bk-foot"), head = pg.querySelector(".bk .r-display");
+      const btn = pg.querySelector(".bk .btn"), foot = pg.querySelector(".bk-foot"), head = pg.querySelector(".bk .bk-h");
       const options = [
         low ? foot && rgbOf(getComputedStyle(foot).color) : btn && rgbOf(getComputedStyle(btn).backgroundColor),
         head && rgbOf(getComputedStyle(head).color),
@@ -478,9 +529,7 @@ const K = (() => {
   }
   // a printed value and the number it is drawn from must agree, and a stacked row's parts must add up to its printed
   // total: otherwise the render stops (the copy and the chart would say different things)
-  const chartErrors = new Set();
   function checkCharts() {
-    const say = (msg) => { if (!chartErrors.has(msg)) { chartErrors.add(msg); console.error(msg); } };
     document.querySelectorAll(".bars [data-n], .stack [data-n], .gbars [data-n]").forEach((el) => {
       const n = Number(el.dataset.n), p = parseV(el.dataset.v), name = el.dataset.label;
       if (!Number.isFinite(n)) { say(`Chart "${name}": no number (n) is given for ${el.dataset.v}`); return; }
@@ -507,6 +556,8 @@ const K = (() => {
 
   function build(guide) {
     G = guide;
+    // the disclosures' pages are found by id like an article's: the first is "disclosures", any other "disclosures-<n>"
+    G.sequence.filter((it) => it.type === "disclosures").forEach((it, i) => { if (!it.id) it.id = i ? `disclosures-${i + 1}` : "disclosures"; });
     G.parts.forEach((pt) => {
       const items = () => G.sequence.filter((it) => it.part === pt.n && it.type === "topic");
       pt.topics = () => items().flatMap((it) => [{ page: ids[it.id] || 0, headline: it.headline },
@@ -521,11 +572,15 @@ const K = (() => {
       };
     });
     const render = () => {
+      // page ids from an earlier layout go first: a page that no longer exists must not stretch a page range
+      pageIds.forEach((k) => delete ids[k]);
+      pageIds.clear();
       for (let pass = 0; pass < 2; pass += 1) {
         pageNo = 0; pages.length = 0; G.ids = ids;
         G.sequence.forEach((item) => (item.type === "opener" ? P.opener(G.parts.find((x) => x.n === item.part)) : P[item.type](item)));
       }
       document.getElementById("doc").innerHTML = pages.join("");
+      resolveRefs(document.getElementById("doc"));
       keepCompounds();
       fitCharts();
       holdExhibits();
@@ -535,19 +590,21 @@ const K = (() => {
       document.querySelectorAll("[data-anchor]").forEach((el) => { ids[el.dataset.anchor] = Number(el.closest(".page").dataset.page); });
     };
     render();
-    // a topic whose page overflows becomes a question page and an answer page; if the answer page still
-    // overflows, what follows the exhibit continues on a third page. Type and spacing never change to fit.
+    // a topic whose page overflows (skill, Process step 8): a question headline gets its own page and the next page
+    // answers it; any other article continues overleaf after its exhibit. An answer or second page that still overflows
+    // is left to the flow below, which keeps the headline on the first page: a question page only earns its place when
+    // the answer then fits one page. Type and spacing never change to fit.
     for (let round = 0; round < 2; round += 1) {
       let changed = false;
       document.querySelectorAll("[data-topic]").forEach((body) => {
         const lowest = Math.max(...[...body.children].map((c) => c.getBoundingClientRect().bottom));
         if (lowest <= body.getBoundingClientRect().bottom + 0.5) return;
-        const id = body.dataset.topic.replace(/-[bc]$/, "");
-        const item = G.sequence.find((x) => x.id === id);
-        if (!item || item.body) return;
-        const q = /\?\s*$/.test(item.headline);
-        const next = body.dataset.topic.endsWith("-b") && q ? 2 : body.dataset.topic.endsWith("-c") ? 2 : 1;
-        if ((item.split || 0) < next) { item.split = next; changed = true; }
+        if (/-[b-z]$/.test(body.dataset.topic)) return;
+        const item = G.sequence.find((x) => x.id === body.dataset.topic);
+        if (!item || item.type !== "topic" || item.split || item.flow) return;
+        // an article in the content's own order splits only at its question; run-on articles never do
+        if (item.body && (!/\?\s*$/.test(item.headline) || item.body.some((x) => x && x.type === "headline"))) return;
+        item.split = 1; changed = true;
       });
       if (!changed) break;
       render();
@@ -560,8 +617,9 @@ const K = (() => {
         const bottom = body.getBoundingClientRect().bottom + 0.5;
         const item = G.sequence.find((x) => x.id === body.dataset.topic.replace(/-[b-z]$/, ""));
         if (Math.max(...[...body.children].map((c) => c.getBoundingClientRect().bottom)) <= bottom) {
-          // fits: but a subhead or an introducing paragraph may not be the last thing on a page the article runs on from
-          if (!item || !item.body || !item.flow) return;
+          // fits: but a subhead, an introducing paragraph or the text before a source note may not be the last thing on a
+          // page the article runs on from
+          if (!item || item.type !== "topic" || !item.flow) return;
           const ks = [...body.children].filter((c) => c.dataset.u);
           const end = ks[ks.length - 1];
           const u = end ? Number(end.dataset.u) : -1;
@@ -571,7 +629,13 @@ const K = (() => {
           return;
         }
         if (!item) return;
-        if (!item.flow) { item.flow = []; item.split = 0; changed = true; if (!item.body) return; }
+        if (!item.flow) {
+          // an article that split (at its question, or after its exhibit) and still overflows starts again from its
+          // headline: lay it out whole once before finding where it runs on
+          const was = item.split;
+          item.flow = []; item.split = 0; changed = true;
+          if (!item.body || was) return;
+        }
         const kids = [...body.children].filter((c) => c.dataset.u);
         const over = kids.find((c) => c.getBoundingClientRect().bottom > bottom);
         if (!over) return;
@@ -605,7 +669,7 @@ const K = (() => {
         }
         if (over === kids[0]) return;
         const prev = kids[kids.indexOf(over) - 1];
-        if (item.body && prev && prev !== kids[0] && prev.classList.contains("kn")) {
+        if (prev && prev !== kids[0] && prev.classList.contains("kn")) {
           const pu = Number(prev.dataset.u);
           if (!item.flow.includes(pu)) { item.flow = [...item.flow, pu].sort((a, b) => a - b); changed = true; }
           return;
@@ -618,6 +682,16 @@ const K = (() => {
     }
     // a run-on article's page number is known only after the last layout: build once more so lists and contents show it
     if (document.querySelector("[data-anchor]")) render();
+    finalChecks();
+  }
+  // after the last layout: every page reference placed, and one filled button per page
+  function finalChecks() {
+    const doc = document.getElementById("doc");
+    new Set(doc.innerHTML.match(/\[\[[^\]]*\]\]/g) || []).forEach((m) => say(`Page reference ${m} can't be placed: write [[page:<id>]] or [[last:<id>]] with the id of an article, a statement page, "contents", "disclosures" or "back", or "part<n>" for a chapter opener`));
+    doc.querySelectorAll(".page").forEach((pg) => {
+      const n = pg.querySelectorAll(".btn").length;
+      if (n > 1) say(`Page ${pg.dataset.page} has ${n} filled buttons: one per page, where the reader is ready to act (skill, Pages: "Primary action")`);
+    });
   }
   return { build };
 })();

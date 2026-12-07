@@ -56,14 +56,14 @@ const agents = [["Claude Code", ".claude"], ["Codex", ".codex"], ["Cursor", ".cu
 if (agents.length) ok(`Skill installed for: ${agents.map(([n]) => n).join(", ")}`);
 else bad("The skill isn't installed for any agent", `Run: ${INSTALL}`);
 
-// Topic-guide illustrations come from GPT's image model: Codex's own tool, or Figma / Pencil when connected; with none, the agent gives a prompt per picture
+// Topic-guide illustrations come from GPT's image model: Codex's own tool, or Figma (which uses it) when connected; with neither, the agent gives a prompt per picture for ChatGPT
 let claudeFigma = false, codexFigma = false;
 try { claudeFigma = /"[^"]*figma[^"]*"\s*:\s*\{/i.test(fs.readFileSync(path.join(HOME, ".claude.json"), "utf8")); } catch {}
 try { codexFigma = /\[mcp_servers\.[^\]]*figma[^\]]*\]/i.test(fs.readFileSync(path.join(HOME, ".codex", "config.toml"), "utf8")); } catch {}
 if (fs.existsSync(path.join(HOME, ".claude"))) {
   if (claudeFigma) ok("Figma is set up for Claude Code (sign in once with /mcp if you haven't)");
   else note("Figma isn't connected for Claude Code: without an image tool, topic guides come with a prompt for every picture instead",
-    "With a Figma Full seat, connect it: claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user, then in Claude Code type /mcp, choose figma and sign in. Pencil works too, see the README.");
+    "With a Figma Full seat, connect it: claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user, then in Claude Code type /mcp, choose figma and sign in.");
 }
 if (fs.existsSync(path.join(HOME, ".codex"))) {
   ok("Codex makes topic-guide illustrations with GPT's own image tool: no Figma needed");

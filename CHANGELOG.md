@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.8.0, December 2026
+
+- Illustrations: every picture comes from GPT's image model, for every user: GPT's own tool in Codex, Figma (which uses GPT's model), or a prompt per picture to make in ChatGPT. The skill and the README no longer suggest any other image tool.
+- Page references work anywhere in the copy: `[[page:id]]` in sources, captions, figures, tables and the disclosures as well as in paragraphs, and `[[last:id]]` for an article's last page (a range the copy cites). A reference the kit can't place stops the render instead of printing "?".
+- Disclosures longer than a page run on overleaf between paragraphs, under the same heading: one item holds the whole text.
+- Question pages in every article: a question headline gets its own page when the article doesn't fit one page and the answer then does, in the content's own order (`body`) too. When the answer doesn't fit one page either, the article flows from its headline instead of taking a question page and two more.
+- A source note never sits alone on a page, in any article.
+- A `button` block for the one filled button in an article, with the copy's own address; two filled buttons on one page stop the render.
+- Front matter (before the first chapter) carries the Datalign logo in its running head.
+- Figures stacked in rows (`cols` below the number of figures) sit 24 pt apart.
+- The back cover's headline follows the question-page rule: Bricolage up to six words, Work Sans Semibold when longer.
+- Page ranges and page references use only the final layout's pages.
+- A new example, `examples/layout`, checked by the regression test: front matter, figures in rows, an article that runs on, page references, the button, disclosures that run on and a long back-cover headline.
+
 ## 0.7.1, December 2026
 
 - Bylines: a `byline` block for who made and who reviewed the guide, side by side, with the name at the body size (it is not a figure), the photo the copy supplies of the person in a 40 pt circle, and the Datalign mark for a team. The skill allows that one photo of a real person, and asks for the original when the copy's is small.
