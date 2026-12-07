@@ -60,6 +60,9 @@ const K = (() => {
   // prints sharp and takes whatever colour contrasts with the back cover (fitBackQR)
   const QR = {
     url: "https://match.datalignadvisory.com",
+    // the line right below the code (design decision, December 2026): a call to action in plain text, never a button;
+    // the copy's own wording replaces it (back page qrCaption)
+    caption: "Scan to get matched with an advisor.",
     rows: [
       "111111101110001100111101101111111",
       "100000101111010011000110101000001",
@@ -378,7 +381,7 @@ const K = (() => {
           <h2 class="bk-h ${words > 6 ? "r-quote" : "r-display"}">${p.headline}</h2>
           ${p.text ? `<p class="r-body text1">${p.text}</p>` : ""}
           ${p.lines ? `<div class="r-body lines">${p.lines.map((l) => `<div>${l}</div>`).join("")}</div>` : ""}
-          ${p.qr ? `<div class="bk-act">${p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}<a class="bk-qr" href="${QR.url}" aria-label="Open the Datalign form">${qrSvg()}</a></div>`
+          ${p.qr ? `<div class="bk-act">${p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}<a class="bk-qr" href="${QR.url}">${qrSvg()}<span class="bk-qrcap">${p.qrCaption || QR.caption}</span></a></div>`
             : p.button ? `<a class="btn btn-light" href="${p.url || G.ctaUrl}">${p.button}</a>` : ""}
         </div>
         ${p.cols ? `<div class="bk-cols">${p.colsIntro ? `<div class="ci">${p.colsIntro}</div>` : ""}${p.cols.map((c) => `<div>${c.map((l, i) => `<div class="${i ? "" : "semi"}">${l}</div>`).join("")}</div>`).join("")}</div>` : ""}
@@ -684,8 +687,25 @@ const K = (() => {
     if (document.querySelector("[data-anchor]")) render();
     finalChecks();
   }
-  // after the last layout: every page reference placed, and one filled button per page
+  // the kind of guide decides where its pictures come from (skill, Process step 3): a city or company guide shows the
+  // user's photographs, each with its source (credit), or generated illustrations only after the user said yes to them
+  // (generatedOK: their words and the date)
+  function checkPictures() {
+    const kind = G.kind;
+    if (!["topic", "city", "company"].includes(kind)) {
+      say(`GUIDE.kind is ${kind ? `"${kind}"` : "missing"}: write "topic", "city" or "company", the kind of guide you judged (skill, Process step 3)`);
+      return;
+    }
+    if (kind === "topic") return;
+    const ok = String(G.generatedOK || "").trim() !== "";
+    if (G.coverArt4 && !ok) say(`A ${kind} guide's cover is the user's photograph (coverPhoto), not a generated illustration (coverArt4). Generated illustrations only after the user said yes to them: their words and the date go in GUIDE.generatedOK`);
+    if (ok) return;
+    const pics = [...(G.coverPhoto ? [["The cover photograph", G.coverPhoto]] : []), ...G.parts.filter((pt) => pt.art4 && pt.art4.src).map((pt) => [`Part ${pt.n}'s picture`, pt.art4])];
+    pics.filter(([, p]) => !String(p.credit || "").trim()).forEach(([what]) => say(`${what} has no source: in a ${kind} guide every picture is the user's photograph, with credit ("<photographer> / <library>", from what the user told you; skill, Images)`));
+  }
+  // after the last layout: the pictures' source, every page reference placed, and one filled button per page
   function finalChecks() {
+    checkPictures();
     const doc = document.getElementById("doc");
     new Set(doc.innerHTML.match(/\[\[[^\]]*\]\]/g) || []).forEach((m) => say(`Page reference ${m} can't be placed: write [[page:<id>]] or [[last:<id>]] with the id of an article, a statement page, "contents", "disclosures" or "back", or "part<n>" for a chapter opener`));
     doc.querySelectorAll(".page").forEach((pg) => {

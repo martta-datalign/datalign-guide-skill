@@ -1,6 +1,6 @@
 {
   "name": "datalign-guide-skill",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "private": true,
   "description": "Installs the Datalign guide skill for Claude Code, Codex and Cursor, with the renderer that turns approved copy into a guide PDF.",
   "type": "module",

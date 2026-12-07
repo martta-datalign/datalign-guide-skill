@@ -3,6 +3,7 @@
    generated in Figma for Datalign. Expected result: 7 pages, nothing overflowing, all fonts embedded as TrueType. */
 
 const GUIDE = {
+  kind: "topic",
   series: "The Datalign Financial Guide",
   title: "Sample guide",
   coverTitle: "Sample guide",

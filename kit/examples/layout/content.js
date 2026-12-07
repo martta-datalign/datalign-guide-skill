@@ -5,6 +5,7 @@
    financial advice. */
 
 const GUIDE = {
+  kind: "topic",
   series: "The Datalign Financial Guide",
   title: "Layout sample",
   coverTitle: "Layout sample",

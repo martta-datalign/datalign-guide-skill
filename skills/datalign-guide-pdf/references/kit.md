@@ -37,15 +37,17 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 
 | Field | Meaning |
 |---|---|
+| `kind` | `"topic"`, `"city"` or `"company"`: the kind of guide you judged (skill, Process step 3). Required: the render stops without it |
 | `series`, `title`, `coverTitle`, `subtitle` | Cover label, guide name, cover title, cover lead |
 | `ctaLabel`, `ctaUrl` | Cover button, only when the copy has one |
 | `coverArt4`, `coverArtEdge: "hard"` | Topic guide: illustration below the dark cover, starting 64 px under the words, clean top edge |
-| `coverPhoto: { src, pos, ink }` | City or company guide: full-bleed photo; `pos` is a CSS object-position ("center top"); `ink: "light"` for white type on a deep sky. Run `cover-contrast.mjs` |
+| `coverPhoto: { src, pos, ink, credit }` | City or company guide: the user's full-bleed photo; `pos` is a CSS object-position ("center top"); `ink: "light"` for white type on a deep sky; `credit` is its source as the user gave it ("Photographer / Unsplash"), required. Run `cover-contrast.mjs` |
+| `generatedOK` | City or company guide: the user's words agreeing to generated illustrations, with the date. Only after they said yes (skill, Process step 3); then every picture is an illustration, with the topic guide's cover (`coverArt4`) |
 | `coverMeta` | The copy's edition or date line ("U.S. edition / December 2026"), upper right on the cover, opposite the logo |
 | `openerArtFade: true` | Fade opener pictures into the field; only for art briefed with a flat field-coloured top |
 | `contentsTitle`, `contentsLead` | The contents page's own heading ("Table of contents") and introduction, when the copy has them |
 | `exhibitTop` | Points from the page top where an article's first exhibit starts (default 320; 0 = off). Change only for a gap that looks like a mistake |
-| `parts: [{ n, title, label?, desc?, lead?, art4? }]` | Chapters. `label` replaces "Part n" ("Step 1"); `desc` shows on Contents and the opener; `lead` overrides it on the opener; `art4: { src, pos }` is the opener picture. A part with no `opener` in the sequence is still listed on Contents |
+| `parts: [{ n, title, label?, desc?, lead?, art4? }]` | Chapters. `label` replaces "Part n" ("Step 1"); `desc` shows on Contents and the opener; `lead` overrides it on the opener; `art4: { src, pos, credit? }` is the opener picture; in a city or company guide it is the user's photo and `credit` is required. A part with no `opener` in the sequence is still listed on Contents |
 | `PROPOSED: [ … ]` | Every line you wrote, for the hand-off |
 
 ### GUIDE.sequence, in reading order
@@ -57,7 +59,7 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "topic", id, part?, headline, summary?, body: [ … ] }` | An article. `id` is unique (letters, digits, hyphens); `part` sets the running head; leave `part` out for front matter (its running head is the logo alone). A headline that asks a question gets its own page when the article doesn't fit one page and the answer then does: the kit decides, never set it by hand. `summary`: the article's one-line description when the copy's contents gives one; then the contents lists every article, with its summary, under its chapter |
 | `{ type: "statement", id, part?, text, by? }` | Question or statement page, 20 words or fewer; `by` is the attribution |
 | `{ type: "disclosures", title, paras: [ … ] }` | Disclosures, white on the theme's darkest colour. One item for the whole text: longer than a page, it runs on overleaf between paragraphs under the same heading |
-| `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ], qr? }` | Back cover; `cols` are office columns, first line semibold; `qr: true` adds the QR code to the Datalign form (skill, Pages: colour and place are the kit's). The headline is set in Bricolage up to six words, in Work Sans Semibold when longer |
+| `{ type: "back", headline, text?, lines?: [ … ], button?, url?, site?, colsIntro?, cols?: [[ … ]], foot?: [ … ], qr? }` | Back cover; `cols` are office columns, first line semibold; `qr: true` adds the QR code to the Datalign form (skill, Pages: colour and place are the kit's), with the line "Scan to get matched with an advisor." right below it; `qrCaption` replaces that line with the copy's own wording. The headline is set in Bricolage up to six words, in Work Sans Semibold when longer |
 
 ### A topic's `body`, in the content's own order
 
@@ -99,6 +101,8 @@ A worked example of every chart, with its numbers: `~/.datalign-guide/examples/c
 | `OVER by …` on a page | A single block taller than a page (a very long table or list) can't move: check it splits (tables break between rows; lists between items). Never change type sizes |
 | `Missing file: …/images/…` | The picture isn't in `images/` under that name |
 | `✗ Script errors on the page: Chart "…": prints … but is drawn from …` | A chart's printed value and its number `n` disagree, or a stacked row's parts don't add up to its total. Check both against the copy; never change the copy's figure to match |
+| `✗ Script errors on the page: GUIDE.kind is missing` | Write the kind you judged: `"topic"`, `"city"` or `"company"` (skill, Process step 3) |
+| `✗ Script errors on the page: … has no source` or `… cover is the user's photograph` | A city or company guide shows the user's photographs, each with `credit`. Ask the user for them; never fill the gap with a generated picture. It takes illustrations only after the user said yes (`generatedOK`) |
 | `✗ Script errors on the page: Page reference [[page:…]] can't be placed` | The id names no page: use an article's id, a statement page's, `contents`, `disclosures`, `back` or `part<n>`, spelt as in `content.js` |
 | `✗ Script errors on the page: Page N has 2 filled buttons` | One button per page (skill, Pages: "Primary action"): keep the one where the reader is ready to act and set the others as text links |
 | `✗ … Type 3` | A font isn't from the kit: the guide must use `_kit/fonts` |

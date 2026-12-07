@@ -186,8 +186,9 @@ table.tb { width: 100%; border-collapse: collapse; }
    its colour is set by the kit: its neighbour's colour when that reaches 4.5:1 on the page, else the headline's */
 .bk-act { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 32px; }
 .bk-act .btn { margin-top: 0; }
-.bk-qr { display: block; width: 120px; height: 120px; margin-left: auto; flex: none; }
-.bk-qr svg { display: block; width: 100%; height: 100%; }
+.bk-qr { display: block; width: 120px; margin-left: auto; flex: none; }   /* the code and its line: one link, placed together */
+.bk-qr svg { display: block; width: 120px; height: 120px; }
+.bk-qrcap { display: block; margin-top: 16px; font-weight: 600; font-size: 16px; line-height: 21.333px; text-wrap: balance; }   /* 12 / 16 Semibold, 12 pt under the code: clear of its quiet zone */
 .back.qr-low .bk-foot { width: calc(var(--w) - 144px); }   /* the QR in the bottom corner: the footer keeps 24px clear of it */
 .back.qr-low .bk-foot > div { text-wrap: balance; }                /* and a wrapped line never leaves one word alone */
 .bk-ci { position: absolute; left: var(--l); bottom: 416px; color: #fff; font-size: 13.333px; line-height: 20px; }

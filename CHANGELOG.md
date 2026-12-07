@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0, December 2026
+
+- Company and city guides ask for the user's photographs in the agent's first message, with the kind of guide it judged and why, and nothing is generated or placed before the user answers. A copy written for one company's people anywhere (title, cover, introduction or a chapter) is a company guide; when the agent isn't sure, it asks for photographs.
+- A city or company guide shows generated illustrations only when the user has no photographs and says yes to them (`GUIDE.generatedOK`, their words and the date); then every picture is an illustration, never a mix and never a photo-like picture.
+- The kit checks it: every guide declares its kind (`GUIDE.kind`: topic, city or company), and the render stops when a city or company guide shows a picture without the user's source (`credit`) or a generated cover, unless the user said yes to illustrations.
+- The QR code on the back cover gets a line of call to action right below it, in plain text, never a button: "Scan to get matched with an advisor.", or the copy's own wording (`qrCaption`). Code and line are one link and move together.
+
 ## 0.8.1, December 2026
 
 - Codex: the installer also puts the skill in `~/.agents/skills`, the folder OpenAI's current docs give for personal skills, and keeps `~/.codex/skills` for older versions. Other agents that read `~/.agents/skills` find it there too. The install check says when the skill is only in the old folder.

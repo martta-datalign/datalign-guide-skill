@@ -3,6 +3,7 @@
    is drawn from the number given with its printed value (n); the render stops if the two disagree. */
 
 const GUIDE = {
+  kind: "topic",
   series: "The Datalign Financial Guide",
   title: "Chart sample",
   coverTitle: "Chart sample",

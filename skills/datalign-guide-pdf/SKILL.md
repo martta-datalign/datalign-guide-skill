@@ -21,29 +21,43 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
    - **Red near numbers** reads as a loss in a money guide.
    - **The series:** when you can see the user's other guides, avoid the theme of a recent guide for the same readers.
    Start from the "Reads as" and "Fits" columns in `references/theme-palettes.md`, but judge this guide, not its category. Never offer a theme marked "fails the kit". Then ask "Which Datalign theme should this guide use?" with three to five themes, the best first marked "(recommended)", each with one line on why it suits this guide ("Deep Ocean: calm and steady, and its blues sit with Seattle's water"), and link the full list. Never list themes in the file's order or pick them at random.
-   In the same message, ask: "Should the back cover carry the QR code to the Datalign form?" (design decision, December 2026). Yes → `qr: true` on the back page (Pages, "Back cover"). Ask every time: some guides go out where a QR code doesn't belong.
-3. **Images: judge the kind of guide yourself, from the content** (design decision, December 2026). Never ask the user whether it is a city or company guide, and never ask whether they want photographs or illustrations: the kind of guide decides, and you decide the kind.
+   In the same message, ask: "Should the back cover carry the QR code to the Datalign form?" (design decision, December 2026). Yes → `qr: true` on the back page (Pages, "Back cover"). Ask every time: some guides go out where a QR code doesn't belong. For a city or company guide, the same message says which kind you judged and asks for the photographs (step 3): the user hears it before any picture exists.
+3. **Images: judge the kind of guide yourself, from the content** (design decision, December 2026). Never ask the user whether it is a city or company guide: judge it, write it in `GUIDE.kind` (`"topic"`, `"city"` or `"company"`; the render stops without it) and say which and why in your first message, so a wrong call is caught before any picture is made.
    ```
    Who is the guide for?
    ├── People living in one city or metro area: the title or cover names it ("Atlanta", "Chicago")
    │     and its chapters cover living there (housing, getting around, local taxes) → a city guide.
-   ├── The employees of one company: the title, cover or copy names the company and speaks to its
-   │     people ("for Fernwick Freight employees", its 401(k), its stock awards) → a company guide
-   │     (design decision, December 2026). It looks exactly like a city guide, set in the city where
+   ├── The employees of one company: the copy names the company and is written for its people,
+   │     anywhere in it: the title, cover, introduction or a chapter ("for Fernwick Freight
+   │     employees", "prepared for the people of …", its 401(k) match, its stock awards or equity)
+   │     → a company guide, even when most chapters are general money topics (design decision,
+   │     December 2026). It looks exactly like a city guide, set in the city where
    │     those employees work: Fernwick Freight → Seattle, Quillmoor AI → San Francisco (fictional
    │     companies; the city is what matters). That is usually the
    │     headquarters; an office the copy names wins. No clear home city (remote-first, several
    │     equal hubs) → ask the user which city: the only question about the kind of guide.
-   │   City and company guides → real photographs of the city, provided by the user.
-   │     Ask only for the photos: "Please send the photographs for the cover and each chapter opener,
-   │     and tell me where each one comes from."
-   │     Never generate a city: a generated skyline is a plausible fake that residents spot at once.
+   │   City and company guides → real photographs of the city, provided by the user. Ask for them
+   │     in your first message (step 2): "Please send the photographs for the cover and each chapter
+   │     opener, and tell me where each one comes from", with one line on what each should show
+   │     (Images, "Brief every image"). Generate nothing and place nothing until the user answers
+   │     (design decision, December 2026).
    │     Never search the web for photos yourself: you cannot know their licence.
-   └── Neither: a topic guide (retirement, high net worth, pensions, financial wellness), including
-         one that only mentions a city or a company in an example → generated illustrations.
-         Every picture comes from GPT's image model, for every user (design decision, December
-         2026): the style was tuned on it, and other models' pictures came out far worse. Find the
-         way to reach it yourself; ask only when you find none:
+   │     The user has no photographs → ask once: "Without photographs, I can make illustrations of
+   │       <city> in the guide's illustration style with GPT's image model instead. Is that all
+   │       right?" Only after a clear yes: put their words and the date in `GUIDE.generatedOK`, and
+   │       make every picture of the guide that way (topic-guide branch below, with the topic
+   │       guide's cover and openers). Illustrations only, never a photo-like picture of the city:
+   │       residents spot a generated street or skyline as a fake at once. They show the city's
+   │       everyday life, and in a company guide never the company. No answer, or no → leave the
+   │       pictures out until photographs arrive.
+   └── Neither: a topic guide (retirement, high net worth, pensions, financial wellness): written for
+         no one company's or city's people, though it may name one in an example → generated
+         illustrations. Not sure whether the copy is written for one company's or one city's people
+         → treat it as a company or city guide and ask for photographs: a wrong guess costs one
+         question, generated pictures in a company guide cost the guide.
+         Every illustration comes from GPT's image model (design decision, December 2026): the
+         style was tuned on it, and other models' pictures came out far worse. Find the way to
+         reach it yourself; ask only when you find none:
          ├── You are GPT (Codex or ChatGPT) with your own image tool → use it. Never draw
          │     illustrations in code.
          ├── Figma's tools are loaded here (`generate_image`) → generate there with GPT's model
@@ -58,7 +72,7 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
          Both found → GPT's own tool first. Never suggest an image tool that doesn't use GPT's
          model. Say which tool you are using when you confirm the plan, so the user can redirect you.
    ```
-   State your judgement in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"; "Judged a company guide for Fernwick Freight employees, set in Seattle, where the company has its headquarters"), so a wrong call is easy to spot. Then follow "Images".
+   State your judgement in your first message and again in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"; "Judged a company guide for Fernwick Freight employees, set in Seattle, where the company has its headquarters"), so a wrong call is easy to spot. Then follow "Images".
 4. **Sort the content** into page types (Sorting the content).
 5. **Fill no gap with your own words.** When a slot has no copy (a chapter title or lead, the cover lead, a button label, a caption), propose wording, list it in the hand-off as "Proposed, needs approval", and mark it in the content file with `// PROPOSED: <why>`. Never ship a proposed line as if it were approved.
 6. **Plan the pages**: one reading task per page (Pages), each exhibit kept from the copy's own chart or chosen from the ladder (Exhibits).
@@ -110,7 +124,7 @@ Read the page before and after each page you set. Give each page one reading tas
 - **Primary action.** One filled button per page, only where the reader is ready to act: approved accent fill, white Work Sans Semibold text, a short action verb, at least 36 pt tall, the whole rectangle clickable (in an article, the kit's `button` block; the render stops when a page has two). Place advisor matching after the reader has context, for example on the page that follows the checklist. Chapter navigation and sources stay text links.
 - **Disclosures.** The complete text, white type on the theme's darkest stop. Longer than a page, it runs on overleaf between paragraphs, never inside one, under the same heading.
 - **Back cover.** The theme colour with a light, high-contrast button and the contact lines. Its headline follows the question-page rule (Type): Bricolage for six words or fewer, a longer sentence in Work Sans Semibold.
-- **QR code to the Datalign form** (back cover, when the user said yes in Process step 2). It opens https://match.datalignadvisory.com; the kit draws that one fixed code as vector squares, so never paste a picture of a QR code or make a new one. 90 pt square (1.25 in): smaller prints fail to scan. Its colour (design decision, December 2026) must reach 4.5:1 against the page behind it: WCAG asks 3:1 for graphics, but a camera has to read this one, and the back cover isn't always the same colour. Within that, it keeps the page balanced by adding no new colour: it takes the colour of what it sits beside (the button's fill, or the footer's ink in the corner), else the headline's ink, which always passes. The kit chooses and records the ratio; check it reads as one pair with its neighbour. It sits on the right rail beside the button, tops level, or, when that would come within 24 px of the text, in the bottom corner level with the footer's last line. If neither place is clear the render fails: tell the user rather than shrinking it. No caption: the button beside it already says where it leads.
+- **QR code to the Datalign form** (back cover, when the user said yes in Process step 2). It opens https://match.datalignadvisory.com; the kit draws that one fixed code as vector squares, so never paste a picture of a QR code or make a new one. 90 pt square (1.25 in): smaller prints fail to scan. Its colour (design decision, December 2026) must reach 4.5:1 against the page behind it: WCAG asks 3:1 for graphics, but a camera has to read this one, and the back cover isn't always the same colour. Within that, it keeps the page balanced by adding no new colour: it takes the colour of what it sits beside (the button's fill, or the footer's ink in the corner), else the headline's ink, which always passes. The kit chooses and records the ratio; check it reads as one pair with its neighbour. It sits on the right rail beside the button, tops level, or, when that would come within 24 px of the text, in the bottom corner level with the footer's last line. If neither place is clear the render fails: tell the user rather than shrinking it. Right below it, a line of call to action in plain text, never a button: the series' standard line "Scan to get matched with an advisor." (design decision, December 2026), or the copy's own wording when it has one (`qrCaption`). It is Semibold 12 / 16 in the code's colour, 12 pt under the code (clear of the quiet zone a scanner needs), and wraps within the code's width; the kit sets it and keeps code and line together as one link. Name the line in the hand-off so compliance sees it.
 - **Bylines** (who made the guide and who reviewed it; design decision, December 2026): side by side on the two-column grid, each with its label (Semibold 12 / 16), name (Semibold 14 / 22, the body size: a name is not a figure) and role (Regular 12 / 16). The photo the copy supplies of the person named sits in a 40 pt circle beside the name; a team carries the Datalign mark there instead. Use only that photo, never a stock or generated face, and ask for the original when the copy's is small (under about 170 px it prints soft).
 - **Running head and footer.** On reading pages: the Datalign logo in black on the left rail, the chapter name in gray at the right rail (front matter, before the first chapter, has no chapter name: the logo alone); the footer carries the page number only. The logo is pure black on white and pure white on dark.
 
@@ -229,7 +243,7 @@ Measure text gaps between baselines.
 
 ## Images
 
-Process step 3 decides the source: generated illustrations for a topic guide, photographs from the user for a city or company guide. Every picture gets the same brief and the same review. For a city or company guide the brief is what you ask the user for ("a daylight street of homes in an Atlanta neighbourhood, for the housing chapter").
+Process step 3 decides the source: generated illustrations for a topic guide, photographs from the user for a city or company guide (a city or company guide takes generated illustrations only when the user has no photographs and said yes to them, and then every picture is one: never a mix). Every picture gets the same brief and the same review. For a city or company guide the brief is what you ask the user for ("a daylight street of homes in an Atlanta neighbourhood, for the housing chapter").
 
 **Brief every image before it exists.**
 1. Write the page's question or promise, the specific subject that expresses it, and the connection in one sentence.
@@ -319,5 +333,6 @@ After any layout change, render and review the affected pages again. For a Figma
 - Never cut copy to make room: split the page.
 - Never change a type size, leading or gap to make one page fit.
 - Never more than one exhibit or one button on a page.
+- Never generate or place a picture for a city or company guide before the user has answered the photo request, and generate one only after the user said generated illustrations are fine (`GUIDE.generatedOK`): illustrations, never a photo-like picture. Never call a guide a topic guide to skip the question.
 - Never an image whose source the user cannot name, a recognisable face (except the byline photo the copy supplies of the person named), or an illustration drawn in code.
 - Never palette-coloured text on a reading page, or a dark chapter opener.

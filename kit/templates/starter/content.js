@@ -3,6 +3,7 @@
    is marked // PROPOSED: <why> and listed in GUIDE.PROPOSED at the end. The format is in the skill: references/kit.md. */
 
 const GUIDE = {
+  kind: "",                     // "topic", "city" or "company": the kind you judged (skill, Process step 3); the render stops without it
   series: "The Datalign Financial Guide",
   title: "{{TITLE}}",
   coverTitle: "{{TITLE}}",
@@ -11,8 +12,11 @@ const GUIDE = {
 
   // Topic guide: a generated illustration below the dark cover, with a clean top edge.
   // coverArt4: "images/cover.jpg", coverArtEdge: "hard",
-  // City guide: a full-bleed photograph with the title in its sky (then run cover-contrast.mjs).
-  // coverPhoto: { src: "images/cover.jpg", pos: "center top" },
+  // City or company guide: the user's full-bleed photograph with the title in its sky (then run cover-contrast.mjs), with
+  // its source as the user gave it. Each opener's photo carries one too: art4: { src, credit }.
+  // coverPhoto: { src: "images/cover.jpg", pos: "center top", credit: "Photographer / Unsplash" },
+  // Company guide with no photographs, after the user said yes to generated illustrations: their words and the date.
+  // generatedOK: "",
 
   parts: [
     { n: 1, title: "", desc: "" },   // add art4: { src: "images/part-1.jpg" } once the picture is in images/
