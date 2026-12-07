@@ -346,3 +346,8 @@ table.tb { width: 100%; border-collapse: collapse; }
 .aw-n { font-weight: 600; font-size: 18.667px; line-height: 29.333px; }  /* the award's name: 14 / 22 Semibold */
 .u-awards { margin-top: 37.5px; }                                      /* 48 pt: a change of task */
 .u-awards + p.r-body { margin-top: 37.5px; }                           /* and 48 pt before the text resumes */
+
+/* a figure's caption, then the text (design decision, December 2026): an exhibit that ends on a figure's caption, with no
+   note after it, keeps 64 pt from the caption's baseline to the next text's first (48 pt elsewhere): the caption and the
+   text are the same black regular type, so the space alone tells the figure's words from the explanation */
+.ex.cap-end + * { margin-top: 59.5px !important; }

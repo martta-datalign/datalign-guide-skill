@@ -205,7 +205,10 @@ const K = (() => {
     }).join("")}</div></div>`).join("")}</div>`,
   };
   // no exhibit numbers or generic labels; a caption only when the content gives one that adds a unit, period or base
-  const exhibit = (e) => `<div class="ex"${e.hold !== undefined ? ` data-hold="${e.hold === false ? 0 : e.hold}"` : ""}>
+  // an exhibit that ends on a figure's caption, with no note after it (design decision, December 2026): the caption and the
+  // text that follows are the same black regular type, so only space tells them apart; class cap-end gives it 64 pt
+  const endsOnCaption = (e) => { const b = e.blocks[e.blocks.length - 1]; return !e.note && !!b && b.type === "figs" && b.items.some((f) => f.txt); };
+  const exhibit = (e) => `<div class="ex${endsOnCaption(e) ? " cap-end" : ""}"${e.hold !== undefined ? ` data-hold="${e.hold === false ? 0 : e.hold}"` : ""}>
       ${e.label ? `<div class="fig-no r-label">${e.label}</div>` : ""}${e.caption ? `<div class="cap r-label">${e.caption}</div>` : ""}
       ${e.blocks.map((b) => `<div class="blk">${b.pair ? `<div style="display:grid;grid-template-columns:325.333px 325.333px;column-gap:var(--gut)">${b.pair.map((x) => `<div>${(x.stack || [x]).map((y, yi) => `<div style="${yi ? "margin-top:24px" : ""}">${B[y.type](y)}</div>`).join("")}</div>`).join("")}</div>` : B[b.type](b)}</div>`).join("")}
       ${e.note ? `<p class="ex-note r-note">${e.note}</p>` : ""}

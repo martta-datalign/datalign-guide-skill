@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1, December 2026
+
+- More space after a figure's caption: an exhibit that ends on a figure's caption, with no note after it, keeps 64 pt from the caption to the next text (48 pt before), so the caption no longer reads as the first line of the explanation below it.
+
 ## 0.10.0, December 2026
 
 - Photographs are framed around their main subject. Every photo in a city or company guide marks its subject (`subject`: a box on the photo), and the kit moves the photo so the subject sits in the middle of what the reader sees: an opener's band, or on the cover the photo below the cover's words. The render stops when a photo has no subject, when the frame would cut it, or when a cover's subject reaches up behind the words.
