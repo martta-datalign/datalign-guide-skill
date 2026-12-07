@@ -8,7 +8,8 @@
 // What an install does:
 //   1. copies the kit (renderer, fonts, tools, sample guide) to ~/.datalign-guide
 //   2. installs the kit's two packages there and makes sure its pinned Chromium is available (downloads it once, ~150 MB)
-//   3. copies the skill into the skills folder of each agent: ~/.claude/skills, ~/.codex/skills, ~/.cursor/skills
+//   3. copies the skill into the skills folders each agent reads: ~/.claude/skills (Claude Code), ~/.agents/skills and
+//      ~/.codex/skills (Codex), ~/.cursor/skills (Cursor), and ~/.agents/skills whenever it exists, for other agents
 //   4. renders the sample guide to check everything works, and says whether Figma is connected
 import fs from "node:fs";
 import os from "node:os";
@@ -21,7 +22,14 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const HOME = os.homedir();
 const KIT = path.join(HOME, ".datalign-guide");
 const SKILL = "datalign-guide-pdf";
-const AGENTS = { claude: ["Claude Code", ".claude"], codex: ["Codex", ".codex"], cursor: ["Cursor", ".cursor"] };
+// Each agent: its home folder (found → installed for it) and the skills folders it reads. OpenAI's current docs put
+// Codex's personal skills in ~/.agents/skills; older Codex versions read ~/.codex/skills, so Codex gets both.
+const AGENTS = {
+  claude: { name: "Claude Code", home: ".claude", dirs: [".claude/skills"] },
+  codex: { name: "Codex", home: ".codex", dirs: [".agents/skills", ".codex/skills"] },
+  cursor: { name: "Cursor", home: ".cursor", dirs: [".cursor/skills"] },
+};
+const SHARED = ".agents/skills";   // the shared folder other agents read too: filled whenever it exists
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
 const opt = (k) => { const i = args.indexOf(k); return i > -1 ? args[i + 1] : null; };
@@ -42,8 +50,11 @@ const guardKit = () => {
 
 const chosen = opt("--agents")
   ? opt("--agents").split(",").map((a) => a.trim().toLowerCase()).filter((a) => AGENTS[a])
-  : Object.keys(AGENTS).filter((a) => fs.existsSync(path.join(HOME, AGENTS[a][1])));
-const targets = (chosen.length ? chosen : ["claude"]).map((a) => ({ name: AGENTS[a][0], dir: path.join(HOME, AGENTS[a][1], "skills", SKILL) }));
+  : Object.keys(AGENTS).filter((a) => fs.existsSync(path.join(HOME, AGENTS[a].home)));
+const targets = [];
+const addTarget = (name, rel) => { const dir = path.join(HOME, rel, SKILL); if (!targets.some((t) => t.dir === dir)) targets.push({ name, dir }); };
+(chosen.length ? chosen : ["claude"]).forEach((a) => AGENTS[a].dirs.forEach((d) => addTarget(AGENTS[a].name, d)));
+if (!opt("--agents") && fs.existsSync(path.join(HOME, ".agents"))) addTarget("Other agents (shared skills folder)", SHARED);
 
 if (has("--check")) {
   if (!fs.existsSync(path.join(KIT, "tools", "doctor.mjs"))) die("The kit isn't installed yet. Run: npx github:martta-datalign/datalign-guide-skill");
@@ -51,7 +62,7 @@ if (has("--check")) {
 }
 
 if (has("--uninstall")) {
-  const all = Object.values(AGENTS).map(([name, d]) => ({ name, dir: path.join(HOME, d, "skills", SKILL) })).filter((t) => fs.existsSync(t.dir));
+  const all = [...new Set(Object.values(AGENTS).flatMap((a) => a.dirs))].map((d) => ({ dir: path.join(HOME, d, SKILL) })).filter((t) => fs.existsSync(t.dir));
   console.log(`This removes:\n  ${[KIT, ...all.map((t) => t.dir)].join("\n  ")}\nYour guide folders are not touched.`);
   if (!has("--yes")) {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -121,6 +132,6 @@ const check = node(path.join(KIT, "tools", "doctor.mjs"));
 
 console.log(`
 ${check.status === 0 ? "✓ Installed" : "Installed, with something to fix above"}: Datalign guide skill ${version}
-Start a guide in ${targets.map((t) => t.name).join(" or ")}: "Make a Datalign guide PDF from this copy", and attach or paste the approved copy.
+Start a guide in ${[...new Set(targets.map((t) => t.name))].filter((n) => !n.startsWith("Other")).join(" or ")}: "Make a Datalign guide PDF from this copy", and attach or paste the approved copy.
 Update later by running the same command again: npx github:martta-datalign/datalign-guide-skill`);
 process.exit(check.status === 0 ? 0 : 1);

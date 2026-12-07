@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1, December 2026
+
+- Codex: the installer also puts the skill in `~/.agents/skills`, the folder OpenAI's current docs give for personal skills, and keeps `~/.codex/skills` for older versions. Other agents that read `~/.agents/skills` find it there too. The install check says when the skill is only in the old folder.
+
 ## 0.8.0, December 2026
 
 - Illustrations: every picture comes from GPT's image model, for every user: GPT's own tool in Codex, Figma (which uses GPT's model), or a prompt per picture to make in ChatGPT. The skill and the README no longer suggest any other image tool.

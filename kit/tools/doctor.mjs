@@ -51,10 +51,15 @@ if (!process.argv.includes("--quick") && !failed) {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-const agents = [["Claude Code", ".claude"], ["Codex", ".codex"], ["Cursor", ".cursor"]]
-  .filter(([, d]) => fs.existsSync(path.join(HOME, d, "skills", "datalign-guide-pdf", "SKILL.md")));
+// Codex reads ~/.agents/skills (OpenAI's current docs) and, in older versions, ~/.codex/skills
+const skillIn = (d) => fs.existsSync(path.join(HOME, d, "skills", "datalign-guide-pdf", "SKILL.md"));
+const agents = [["Claude Code", ".claude", [".claude"]], ["Codex", ".codex", [".agents", ".codex"]], ["Cursor", ".cursor", [".cursor"]]]
+  .filter(([, home, ds]) => fs.existsSync(path.join(HOME, home)) && ds.some(skillIn));
 if (agents.length) ok(`Skill installed for: ${agents.map(([n]) => n).join(", ")}`);
 else bad("The skill isn't installed for any agent", `Run: ${INSTALL}`);
+if (fs.existsSync(path.join(HOME, ".codex")) && skillIn(".codex") && !skillIn(".agents")) {
+  note("Current Codex looks for skills in ~/.agents/skills, and the skill is only in ~/.codex/skills", `Run the install command again: ${INSTALL}`);
+}
 
 // Topic-guide illustrations come from GPT's image model: Codex's own tool, or Figma (which uses it) when connected; with neither, the agent gives a prompt per picture for ChatGPT
 let claudeFigma = false, codexFigma = false;

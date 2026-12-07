@@ -33,7 +33,7 @@ Once per computer; it takes about five minutes.
 The installer:
 1. copies the kit (renderer, fonts, tools) to `~/.datalign-guide`;
 2. installs its two packages and the browser it renders with;
-3. installs the skill for every agent it finds on your computer (`~/.claude/skills`, `~/.codex/skills`, `~/.cursor/skills`);
+3. installs the skill for every agent it finds on your computer: `~/.claude/skills` for Claude Code, `~/.agents/skills` and `~/.codex/skills` for Codex, `~/.cursor/skills` for Cursor;
 4. renders a sample guide to check that everything works, and tells you whether Figma is connected.
 
 ### Illustrations for topic guides
