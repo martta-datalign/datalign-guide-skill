@@ -111,6 +111,7 @@ Read the page before and after each page you set. Give each page one reading tas
 - **Disclosures.** The complete text, white type on the theme's darkest stop.
 - **Back cover.** The theme colour with a light, high-contrast button and the contact lines.
 - **QR code to the Datalign form** (back cover, when the user said yes in Process step 2). It opens https://match.datalignadvisory.com; the kit draws that one fixed code as vector squares, so never paste a picture of a QR code or make a new one. 90 pt square (1.25 in): smaller prints fail to scan. Its colour (design decision, December 2026) must reach 4.5:1 against the page behind it: WCAG asks 3:1 for graphics, but a camera has to read this one, and the back cover isn't always the same colour. Within that, it keeps the page balanced by adding no new colour: it takes the colour of what it sits beside (the button's fill, or the footer's ink in the corner), else the headline's ink, which always passes. The kit chooses and records the ratio; check it reads as one pair with its neighbour. It sits on the right rail beside the button, tops level, or, when that would come within 24 px of the text, in the bottom corner level with the footer's last line. If neither place is clear the render fails: tell the user rather than shrinking it. No caption: the button beside it already says where it leads.
+- **Bylines** (who made the guide and who reviewed it; design decision, December 2026): side by side on the two-column grid, each with its label (Semibold 12 / 16), name (Semibold 14 / 22, the body size: a name is not a figure) and role (Regular 12 / 16). The photo the copy supplies of the person named sits in a 40 pt circle beside the name; a team carries the Datalign mark there instead. Use only that photo, never a stock or generated face, and ask for the original when the copy's is small (under about 170 px it prints soft).
 - **Running head and footer.** On reading pages: the Datalign logo in black on the left rail, the chapter name in gray at the right rail; the footer carries the page number only. The logo is pure black on white and pure white on dark.
 
 ## Exhibits
@@ -320,5 +321,5 @@ After any layout change, render and review the affected pages again. For a Figma
 - Never cut copy to make room: split the page.
 - Never change a type size, leading or gap to make one page fit.
 - Never more than one exhibit or one button on a page.
-- Never an image whose source the user cannot name, a recognisable face, or an illustration drawn in code.
+- Never an image whose source the user cannot name, a recognisable face (except the byline photo the copy supplies of the person named), or an illustration drawn in code.
 - Never palette-coloured text on a reading page, or a dark chapter opener.

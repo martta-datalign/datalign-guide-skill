@@ -317,3 +317,14 @@ table.tb { width: 100%; border-collapse: collapse; }
 .ck.meeting li { font-size: 17.333px; line-height: 24px; }
 .ck.meeting .box { margin-top: 5px; }                                   /* the box centred on the question's first line */
 .body > p.r-body + .blocks:has(> :first-child > .ck) { margin-top: 37.5px !important; }   /* a checklist after the lead: 48 pt, a change of task */
+
+/* bylines (design decision, December 2026): who made the guide and who reviewed it, on the two-column grid */
+.byline { display: grid; grid-template-columns: 325.333px 325.333px; column-gap: var(--gut); }
+.by-p { display: grid; grid-template-columns: 53.333px minmax(0, 1fr); column-gap: 16px; align-items: start; }   /* a 40 pt circle, 12 pt before the words */
+.by-p.bare { grid-template-columns: minmax(0, 1fr); }
+.by-a { display: block; width: 53.333px; height: 53.333px; border-radius: 50%; object-fit: cover; }
+.by-mark { display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--rule); color: var(--text); }
+.by-mark svg { display: block; width: 26.667px; height: auto; }
+.by-n { font-weight: 600; font-size: 18.667px; line-height: 29.333px; }   /* the name: 14 / 22 Semibold */
+.by-t .r-small { margin-top: 2px; }
+.u-byline { margin-top: 37.5px; }                                    /* 48 pt: a change of task */

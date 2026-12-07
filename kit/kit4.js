@@ -135,6 +135,14 @@ const K = (() => {
       return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${b.aria || ""}">${grid}${xt}${lines}${ends}<line x1="${L}" x2="${L + pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--text)" stroke-width="1"/><text x="${L + pw / 2}" y="${H - 6}" text-anchor="middle" class="axl">${b.xLabel}</text><text x="0" y="12" class="axl">${b.yLabel}</text></svg>${b.aside ? `<p class="chart-aside r-note">${b.aside}</p>` : ""}</div>`;
     },
     quote: (b) => `<div class="quote">${b.k ? `<div class="k r-label">${b.k}</div>` : ""}<p>${b.text}</p></div>`,
+    // bylines (design decision, December 2026): who made the guide and who reviewed it, side by side on the two-column
+    // grid: the label, the name (Semibold 14 / 22) and the role (12 / 16). A photo the copy supplies sits in a 40 pt circle
+    // beside the name; a team carries the Datalign mark there instead
+    byline: (b) => `<div class="byline">${b.items.map((x) => {
+      const av = x.photo ? `<img class="by-a" src="${x.photo}" alt="">`
+        : x.mark ? `<span class="by-a by-mark">${String(window.LOGO_MONO || "").replace(/viewBox="[^"]*"/, 'viewBox="0 0 22.6 22"')}</span>` : "";
+      return `<div class="by-p${av ? "" : " bare"}">${av}<div class="by-t">${x.lab ? `<div class="r-label">${x.lab}</div>` : ""}<div class="by-n">${x.name}</div>${x.txt ? `<div class="r-small">${x.txt}</div>` : ""}</div></div>`;
+    }).join("")}</div>`,
     // charts (design decision, December 2026): drawn from the numbers the copy prints, on one scale from zero, every bar
     // and part named in words so no colour key is needed; fitCharts sets the lengths, checkCharts compares the numbers.
     // Bars, one per amount: the label on the left rail, the value just past the bar's end. With max and track, a light

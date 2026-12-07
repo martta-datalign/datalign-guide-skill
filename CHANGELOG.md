@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1, December 2026
+
+- Bylines: a `byline` block for who made and who reviewed the guide, side by side, with the name at the body size (it is not a figure), the photo the copy supplies of the person in a 40 pt circle, and the Datalign mark for a team. The skill allows that one photo of a real person, and asks for the original when the copy's is small.
+
 ## 0.7.0, December 2026
 
 - Charts: when the copy shows a section as a chart, the guide keeps a chart, redrawn in the house style, unless the chart is unsound (a colour key, a pie or 3D, bars that don't start at zero or two axes, one bar for one number, more than one accent or three series, or values that disagree with the copy). When the copy shows no chart, the agent judges the plainest form from the ladder, which now includes bars, stacked bars and grouped bars. The hand-off lists every exhibit whose form differs from the copy's, with the reason.

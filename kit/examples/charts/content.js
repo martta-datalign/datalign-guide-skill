@@ -1,5 +1,5 @@
-/* Chart sample: the regression test renders it so every chart the kit draws (bars, stacked bars, grouped bars) and the
-   meeting checklist page are checked page by page. SAMPLE COPY ONLY, written for the test: not approved copy, not financial advice. Every chart
+/* Chart sample: the regression test renders it so every chart the kit draws (bars, stacked bars, grouped bars) the
+   meeting checklist page and the bylines are checked page by page. SAMPLE COPY ONLY, written for the test: not approved copy, not financial advice. Every chart
    is drawn from the number given with its printed value (n); the render stops if the two disagree. */
 
 const GUIDE = {
@@ -63,4 +63,12 @@ GUIDE.sequence = [
         { txt: "Who else on your team would I work with?" },
       ] },
     ] },
+
+  { type: "topic", id: "bylines", part: 1, headline: "Who made this sample", body: [
+    "Sample copy for the kit's test: a team with the Datalign mark, and a reviewer without a photo.",
+    { type: "byline", items: [
+      { lab: "Created by", name: "The sample team", txt: "Written for the kit's regression test.", mark: true },
+      { lab: "Reviewed by", name: "A reviewer", txt: "Their role, as the copy gives it." },
+    ] },
+  ] },
 ];

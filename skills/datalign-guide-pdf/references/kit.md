@@ -70,6 +70,7 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "checklist", label: "Take action", items: [{ h, txt }] }` | Tick boxes; `h` is the item's semibold first sentence; four items or fewer stay together. `page: true` for a checklist page the reader takes to a meeting: questions at 13 / 18, and the list never breaks |
 | `{ type: "questions", items: [{ q, options: ["Yes", "No"] }] }` | Questions answered by ticking an option |
 | `{ type: "callout", text }` | A set-off definition or quotation longer than 20 words |
+| `{ type: "byline", items: [{ lab, name, txt?, photo?, mark? }] }` | Who made and who reviewed the guide, side by side: `lab` ("Created by"), `name`, `txt` (the role); `photo` is the copy's photo of that person in `images/`, shown in a circle; `mark: true` puts the Datalign mark there for a team |
 | `{ type: "note", text }` | A note that qualifies the paragraph above it (a model's assumptions), in the notes style; it never sits on a different page from that paragraph |
 | `{ type: "exhibit", label?, caption?, hold?, note?, blocks: [ … ] }` | The article's one exhibit. `label` only when the copy cites it ("Figure 3."); `note` carries notes and sources (`<br>` between them) |
 | `{ type: "sources", items: [{ n, html }] }` | Footnotes at the foot of the article's last page; `n` matches the `<sup>` in the text |
