@@ -40,10 +40,11 @@ window.SHAPES = (() => {
 
   /* ---------------- covers: the band between the cover's words and its foot ---------------- */
   const cover = {
-    // Routes (white ground): four lines share one station, then each leaves at its own point and height
-    routes: { ground: "light", draw(P, H) {
+    // Routes: four lines share one station, then each leaves at its own point and height. Every cover sits on the
+    // theme's darkest (design decision, December 2026: no white covers), so the lines run violet to the palest stop
+    routes: { ground: "dark", family: "lines", draw(P, H) {
       const bw = 40, pitch = 46, base = H - 40 - 3 * pitch, ys = [0, 1, 2, 3].map((i) => base + i * pitch);
-      const col = [P[4], P[3], P[2], P[1]], dc = ["#fff", "#fff", "#fff", P[4]], leave = [[260, 28], [400, 28 + pitch * 1.6], [540, 28 + pitch * 3.2], null];
+      const col = [P[3], P[2], P[1], P[0]], dc = ["#fff", "#fff", P[4], P[4]], leave = [[260, 28], [400, 28 + pitch * 1.6], [540, 28 + pitch * 3.2], null];
       let b = "";
       const st = [];
       ys.forEach((y, i) => {
@@ -55,14 +56,14 @@ window.SHAPES = (() => {
       return svg(H, "", b);
     } },
     // Vesting steps (dark ground): extruded blocks rising in steps, lighter as they climb
-    steps: { ground: "dark", draw(P, H, o) {
+    steps: { ground: "dark", family: "solid", draw(P, H, o) {
       const u = 54, t = 24, s = u + t, cols = 11, rows = 4, x0 = -30, y0 = H - rows * s + 4, heights = [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4];
       let b = "";
       for (let c = 0; c < cols; c++) for (let k = 0; k < heights[c]; k++) b += block(x0 + c * s + t, y0 + (rows - 1 - k) * s, u, t, P[0], ramp(P, c / (cols - 1), o));
       return svg(H, grain(`${o.id}g`, 0.3), `<g filter="url(#${o.id}g)">${b}</g>`);
     } },
     // Rising circles (dark ground): one circle caught in motion, gaining strength as it rises
-    circles: { ground: "dark", draw(P, H, o) {
+    circles: { ground: "dark", family: "circles", draw(P, H, o) {
       const n = 9, d = 168, r = d / 2;
       let b = "";
       for (let i = 0; i < n; i++) {
@@ -71,8 +72,8 @@ window.SHAPES = (() => {
       }
       return svg(H, "", b);
     } },
-    // Quarter turns (white ground): quarter circles that keep changing direction
-    quarters: { ground: "light", draw(P, H, o) {
+    // Quarter turns: quarter circles that keep changing direction, each shading from its colour into the dark ground
+    quarters: { ground: "dark", family: "quarters", draw(P, H, o) {
       const u = 108, y0 = (H - 3 * u) / 2, x0 = (W - 7 * u) / 2;
       const tiles = [[0, 1, "br", 3], [0, 2, "tr", 3], [1, 1, "bl", 2], [1, 0, "br", 1], [2, 0, "bl", 1], [2, 1, "tl", 3], [3, 1, "tr", 2],
         [3, 2, "tl", 2], [4, 2, "tr", 1], [4, 1, "br", 3], [5, 1, "bl", 3], [5, 0, "br", 2], [6, 0, "bl", 2], [6, 1, "tl", 1]];
@@ -80,8 +81,8 @@ window.SHAPES = (() => {
       let defs = "", b = "";
       tiles.forEach(([c, r, k, ci], i) => {
         const [fx, fy] = corner[k], X = x0 + c * u, Y = y0 + r * u, cx = X + fx * u, cy = Y + fy * u, sx = fx ? -1 : 1, sy = fy ? -1 : 1;
-        defs += `<linearGradient id="${o.id}q${i}" gradientUnits="userSpaceOnUse" x1="${cx}" y1="${cy}" x2="${cx + sx * u * (i % 2 ? 1 : 0)}" y2="${cy + sy * u * (i % 2 ? 0 : 1)}"><stop offset="0" stop-color="${P[ci]}"/><stop offset="1" stop-color="${mix(P[ci], "#ffffff", 0.7)}"/></linearGradient>`;
-        b += `<path d="M ${cx} ${cy} L ${cx + sx * u} ${cy} A ${u} ${u} 0 0 ${sx * sy > 0 ? 1 : 0} ${cx} ${cy + sy * u} Z" fill="url(#${o.id}q${i})" style="mix-blend-mode:multiply"/>`;
+        defs += `<linearGradient id="${o.id}q${i}" gradientUnits="userSpaceOnUse" x1="${cx}" y1="${cy}" x2="${cx + sx * u * (i % 2 ? 1 : 0)}" y2="${cy + sy * u * (i % 2 ? 0 : 1)}"><stop offset="0" stop-color="${P[ci - 1]}"/><stop offset="1" stop-color="${mix(P[ci - 1], P[4], 0.55)}"/></linearGradient>`;
+        b += `<path d="M ${cx} ${cy} L ${cx + sx * u} ${cy} A ${u} ${u} 0 0 ${sx * sy > 0 ? 1 : 0} ${cx} ${cy + sy * u} Z" fill="url(#${o.id}q${i})" style="mix-blend-mode:screen"/>`;
       });
       return svg(H, defs, b);
     } },
@@ -241,5 +242,15 @@ window.SHAPES = (() => {
       return svg(H, "", `<g>${set(-20, H + 20, P[3])}</g><g style="mix-blend-mode:multiply">${set(W + 20, H + 20, P[1])}</g>`);
     },
   };
-  return { cover, opener };
+  // families (design decision, December 2026): a guide's cover and openers all come from one family, so they look like
+  // one set. "solid" is the three-dimensional one and never mixes with the flat ones; the flat ones keep to their own
+  // style too (lines with lines, circles with circles). A family is complete when it has a cover and enough opener types
+  // for the guide's chapters; "squares" has no cover yet.
+  const family = {
+    fit: "quarters", steps: "solid", blocks: "solid",
+    stepRoute: "lines", turn: "lines", fourWays: "lines", arcTiles: "lines", waves: "lines", twoCorners: "lines",
+    rising: "circles", oneIntoMany: "circles", ripples: "circles", circlesInSquares: "circles", dots: "circles", clock: "circles", fan: "circles",
+    cornerSquares: "squares",
+  };
+  return { cover, opener, family };
 })();

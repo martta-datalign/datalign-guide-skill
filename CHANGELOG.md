@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.1, December 2026
+
+- Every company-guide cover sits on the theme's darkest with white type, never on white: `routes` and `quarters` have dark versions.
+- Shape families: every shape belongs to one (lines, circles, quarters, solid, squares), and a company guide's cover and openers come from one family, so three-dimensional shapes never mix with flat ones and flat ones keep one style. The kit stops a guide that mixes them.
+- Contents: `GUIDE.contentsArticles` lists every article under its chapter without summaries, and `contentsColumns: 2` sets the chapters two to a row, as a copy's own contents may.
+- Exhibits take `sub`, the copy's second line under the caption. A framework (`columns`) can have two columns, and its items a gray `sub` line and a plain paragraph (`txt`) in place of dashes; a column without a label or title draws none.
+- Test guides: one company guide that follows the rules, and catalogue tests for the kit that draw every shape once.
+
 ## 0.11.0, December 2026
 
 - Company guides are for the employees of one company that is listed or about to list and grants them equity (stock options, RSUs). Their cover and chapter openers carry geometric shapes the kit draws from the theme, never photographs or generated illustrations, and the agent asks the user for no pictures. A copy written for one company's people that doesn't fit asks which kind of guide it is.

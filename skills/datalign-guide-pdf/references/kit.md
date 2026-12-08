@@ -42,12 +42,13 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `ctaLabel`, `ctaUrl` | Cover button, only when the copy has one |
 | `coverArt4`, `coverArtEdge: "hard"` | Topic guide: illustration below the dark cover, starting 64 px under the words, clean top edge |
 | `coverPhoto: { src, subject, ink, credit }` | City guide: the user's full-bleed photo; `subject` is its main subject's box, `[left, top, right, bottom]` as fractions of the photo's width and height, and the kit frames the photo around it below the cover's words (required); `ink: "light"` for white type on a deep sky; `credit` is its source as the user gave it ("Photographer / Unsplash"), required. Run `cover-contrast.mjs` |
-| `coverShapes` | Company guide: the cover's shapes, one of `routes`, `steps`, `circles`, `quarters` (skill, Images: "Shapes (company guides)"); the type sets the ground (white, or the theme's darkest). Required in a company guide, which takes no photograph or illustration |
+| `coverShapes` | Company guide: the cover's shapes, one of `routes`, `circles`, `quarters`, `steps` (skill, Images: "Shapes (company guides)"), on the theme's darkest. Required in a company guide, which takes no photograph or illustration. The cover and every opener come from one family (lines, circles, quarters, solid, squares; `kit/shapes.js` lists them) |
 | `coverAwards: [{ title, lines }]` | Company guide: the copy's awards on the cover's foot, each between its laurels |
 | `generatedOK` | City guide: the user's words agreeing to generated illustrations, with the date. Only after they said yes (skill, Process step 3); then every picture is an illustration, with the topic guide's cover (`coverArt4`) |
 | `coverMeta` | The copy's edition or date line ("U.S. edition / December 2026"), upper right on the cover, opposite the logo |
 | `openerArtFade: true` | Fade opener pictures into the field; only for art briefed with a flat field-coloured top |
 | `contentsTitle`, `contentsLead` | The contents page's own heading ("Table of contents") and introduction, when the copy has them |
+| `contentsArticles`, `contentsColumns: 2` | The copy's contents lists every article under its chapter even without summaries; and sets the chapters side by side, two to a row |
 | `exhibitTop` | Points from the page top where an article's first exhibit starts (default 320; 0 = off). Change only for a gap that looks like a mistake |
 | `parts: [{ n, title, label?, desc?, lead?, art4? }]` | Chapters. `label` replaces "Part n" ("Step 1"); `desc` shows on Contents and the opener; `lead` overrides it on the opener; `art4: { src, pos?, subject?, credit? }` is the opener picture: `pos` (a CSS object-position) places an illustration; in a city guide it is the user's photo, framed around its `subject` (as on the cover), and `subject` and `credit` are required. `art4: { shape }` is a company guide's opener shape, one of `fit`, `steps`, `stepRoute`, `rising`, `turn`, `fourWays`, `oneIntoMany`, `arcTiles`, `ripples`, `circlesInSquares`, `blocks`, `dots`, `cornerSquares`, `clock`, `waves`, `fan`, `twoCorners`; required on every opener of a company guide. A part with no `opener` in the sequence is still listed on Contents |
 | `PROPOSED: [ … ]` | Every line you wrote, for the hand-off |
@@ -78,7 +79,7 @@ A page the copy cites ("under the payoff assumptions on page 5") is written `[[p
 | `{ type: "byline", items: [{ lab, name, txt?, photo?, mark? }] }` | Who made and who reviewed the guide, side by side: `lab` ("Created by"), `name`, `txt` (the role); `photo` is the copy's photo of that person in `images/`, shown in a circle; `mark: true` puts the Datalign mark there for a team |
 | `{ type: "note", text }` | A note that qualifies the paragraph above it (a model's assumptions), in the notes style; it never sits on a different page from that paragraph |
 | `{ type: "button", label, url? }` | The page's one filled button, where the reader is ready to act; `url` is the copy's own address (default `ctaUrl`). Two buttons on one page stop the render |
-| `{ type: "exhibit", label?, caption?, hold?, note?, blocks: [ … ] }` | The article's one exhibit. `label` only when the copy cites it ("Figure 3."); `note` carries notes and sources (`<br>` between them) |
+| `{ type: "exhibit", label?, caption?, sub?, hold?, note?, blocks: [ … ] }` | The article's one exhibit. `label` only when the copy cites it ("Figure 3."); `sub` is the copy's second line under the caption, regular and gray; `note` carries notes and sources (`<br>` between them) |
 | `{ type: "sources", items: [{ n, html }] }` | Footnotes at the foot of the article's last page; `n` matches the `<sup>` in the text |
 
 ### Exhibit blocks
@@ -89,7 +90,7 @@ A worked example of every chart, with its numbers: `~/.datalign-guide/examples/c
 |---|---|
 | `{ type: "figs", size?: "s", cols?, items: [{ lab?, val, txt?, answer? }] }` | Key figures (1–3); `answer: true` takes the accent (one per exhibit); `size: "s"` for supporting figures. Figures share a baseline; with `cols` below the number of figures (`cols: 1` beside a table) they stack in rows, 24 pt apart |
 | `{ type: "table", head?, over?: { span, text }, rows, widths?, right?, rowh?, em?, total? }` | Table. `widths` in px summing to 677.33; `right`: indexes of numeric columns; `rowh`: first column as row heads; `em`: accented columns; `total`: last row is a total. A `<br>` in a cell separates entries; `<span class="dim">…</span>` adds a grey description |
-| `{ type: "columns", cols: [{ k, title, items: [{ h, bullets }] }] }` | A framework in three columns (Step 1, 2, 3) |
+| `{ type: "columns", cols: [{ k?, title?, items: [{ h, sub?, txt?, bullets? }] }] }` | A framework in three columns (Step 1, 2, 3), or two when given two. Each item: `h` its head, `sub` a gray line under it, `txt` a paragraph, `bullets` a dashed list |
 | `{ type: "line", xMax, step, yMax, yTicks, xTicks, xLabel, yLabel, series: [{ pts, end, label, answer? }], aside? }` | Line chart; values written at the line ends. Redraw only from the source's own data or stated assumptions |
 | `{ type: "ledger", rows: [{ k, v, kind?, accent? }] }` | A sum written out; `kind: "total"` or `"answer"` for the closing rows |
 | `{ type: "rows", hd?, rows: [{ name, sub?, v, answer? }] }` | Options compared on one number |
@@ -106,6 +107,7 @@ A worked example of every chart, with its numbers: `~/.datalign-guide/examples/c
 | `✗ Script errors on the page: Chart "…": prints … but is drawn from …` | A chart's printed value and its number `n` disagree, or a stacked row's parts don't add up to its total. Check both against the copy; never change the copy's figure to match |
 | `✗ Script errors on the page: GUIDE.kind is missing` | Write the kind you judged: `"topic"`, `"city"` or `"company"` (skill, Process step 3) |
 | `✗ Script errors on the page: A company guide's pictures are shapes …`, `… cover takes shapes`, `… opener takes a shape` or `No … shape called` | A company guide's cover and openers are the kit's shapes: set `coverShapes` and each part's `art4: { shape }` from the lists above, and remove any photograph or illustration |
+| `✗ Script errors on the page: A company guide's shapes come from one family …` | Choose every shape from the cover's family (skill, Images: "Shapes (company guides)") |
 | `✗ Script errors on the page: theme.css has no theme stops` | The theme was written before the shapes: `palette.mjs "<Theme>" <5 stops> --out theme.css` writes it again with the stops |
 | `✗ Script errors on the page: … has no source` or `… cover is the user's photograph` | A city guide shows the user's photographs, each with `credit`. Ask the user for them; never fill the gap with a generated picture. It takes illustrations only after the user said yes (`generatedOK`) |
 | `✗ Script errors on the page: … has no subject` | Mark the photo's main subject: `subject: [left, top, right, bottom]`, fractions of its width and height (skill, Images: "Frame each photo around its main subject") |

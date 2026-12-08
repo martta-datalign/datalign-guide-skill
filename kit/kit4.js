@@ -144,7 +144,7 @@ const K = (() => {
     steps: (b) => `<ol class="steps">${b.items.map((x, i) => `<li class="r-body"><span>${i + 1}</span><div>${x.h ? `<div class="h">${x.h}</div>` : ""}<div>${x.txt}</div></div></li>`).join("")}</ol>`,
     list: (b) => `<div>${b.intro ? `<p class="r-body lst-intro">${b.intro}</p>` : ""}<ul class="lst">${b.items.map((x) => `<li class="r-body"><span>–</span><span>${x}</span></li>`).join("")}</ul></div>`,
     // columns of items under a numbered heading (a framework laid out step by step); no row rules, because rows do not line up in meaning
-    columns: (b) => `<div class="cols3">${b.cols.map((c) => `<div class="col"><div class="col-k r-label">${c.k}</div><div class="col-t">${c.title}</div>${c.items.map((it) => `<div class="ci"><div class="ci-h">${it.h}</div>${(it.bullets || []).map((x) => `<div class="ci-b">${x}</div>`).join("")}</div>`).join("")}</div>`).join("")}</div>`,
+    columns: (b) => `<div class="cols3${b.cols.length === 2 ? " cols2" : ""}">${b.cols.map((c) => `<div class="col">${c.k ? `<div class="col-k r-label">${c.k}</div>` : ""}${c.title ? `<div class="col-t">${c.title}</div>` : ""}${c.items.map((it) => `<div class="ci"><div class="ci-h">${it.h}</div>${it.sub ? `<div class="ci-s">${it.sub}</div>` : ""}${it.txt ? `<div class="ci-p">${it.txt}</div>` : ""}${(it.bullets || []).map((x) => `<div class="ci-b">${x}</div>`).join("")}</div>`).join("")}</div>`).join("")}</div>`,
     callout: (b) => `<p class="callout measure">${b.text}</p>`,
     // a note that qualifies the paragraph above it (a model's assumptions), in the notes style
     note: (b) => `<p class="r-note measure">${b.text}</p>`,
@@ -209,7 +209,7 @@ const K = (() => {
   // text that follows are the same black regular type, so only space tells them apart; class cap-end gives it 64 pt
   const endsOnCaption = (e) => { const b = e.blocks[e.blocks.length - 1]; return !e.note && !!b && b.type === "figs" && b.items.some((f) => f.txt); };
   const exhibit = (e) => `<div class="ex${endsOnCaption(e) ? " cap-end" : ""}"${e.hold !== undefined ? ` data-hold="${e.hold === false ? 0 : e.hold}"` : ""}>
-      ${e.label ? `<div class="fig-no r-label">${e.label}</div>` : ""}${e.caption ? `<div class="cap r-label">${e.caption}</div>` : ""}
+      ${e.label ? `<div class="fig-no r-label">${e.label}</div>` : ""}${e.caption ? `<div class="cap r-label">${e.caption}${e.sub ? `<span class="cap-sub">${e.sub}</span>` : ""}</div>` : ""}
       ${e.blocks.map((b) => `<div class="blk">${b.pair ? `<div style="display:grid;grid-template-columns:325.333px 325.333px;column-gap:var(--gut)">${b.pair.map((x) => `<div>${(x.stack || [x]).map((y, yi) => `<div style="${yi ? "margin-top:24px" : ""}">${B[y.type](y)}</div>`).join("")}</div>`).join("")}</div>` : B[b.type](b)}</div>`).join("")}
       ${e.note ? `<p class="ex-note r-note">${e.note}</p>` : ""}
     </div>`;
@@ -288,7 +288,8 @@ const K = (() => {
       // when the copy gives each article its own one-line summary (a topic's `summary`), the contents lists the articles
       // under their chapter; otherwise each chapter with its summary (`desc`) and its page range
       const href = (pt) => `#pg-${ids[`part${pt.n}`] || pt.first() || 1}`;
-      const byArticle = G.sequence.some((it) => it.type === "topic" && it.summary);
+      // GUIDE.contentsArticles: the copy's contents lists every article under its chapter, with or without summaries
+      const byArticle = G.contentsArticles || G.sequence.some((it) => it.type === "topic" && it.summary);
       const toc = byArticle
         ? G.parts.map((pt) => `<div class="toc-p"><a class="toc-ph r-label" href="${href(pt)}">${pt.label || `Part ${pt.n}`}&ensp;/&ensp;${pt.title}</a>${
           G.sequence.filter((it) => it.type === "topic" && it.part === pt.n).map((it) => `<div class="toc-r toc-a"><div><a class="nm" href="#pg-${ids[it.id] || 1}">${it.headline}</a>${it.summary ? `<p class="r-small sm">${it.summary}</p>` : ""}</div><span class="pg">${pad(ids[it.id] || 0)}</span></div>`).join("")}</div>`).join("")
@@ -296,7 +297,7 @@ const K = (() => {
       shell({ id: "contents", inner: `<div class="body">
           <h2 class="r-head">${G.contentsTitle || "Contents"}</h2>
           ${G.contentsLead ? `<p class="r-body measure lead">${G.contentsLead}</p>` : ""}
-          <div class="toc">${toc}</div>
+          <div class="toc${G.contentsColumns === 2 ? " toc-2" : ""}">${toc}</div>
         </div>` });
     },
     opener(pt) {
@@ -762,6 +763,15 @@ const K = (() => {
       if (G.coverPhoto || G.coverArt4 || G.parts.some((pt) => pt.art4 && pt.art4.src)) say("A company guide's pictures are shapes the kit draws from the theme, never photographs or generated illustrations: use coverShapes and each part's art4: { shape } (skill, Images: \"Shapes (company guides)\")");
       if (!G.coverShapes) say(`A company guide's cover takes shapes: set GUIDE.coverShapes to one of ${Object.keys((window.SHAPES || { cover: {} }).cover).join(", ") || "the cover shapes in kit/shapes.js"}`);
       G.sequence.filter((it) => it.type === "opener").forEach((it) => { const pt = G.parts.find((x) => x.n === it.part); if (!pt || !pt.art4 || !pt.art4.shape) say(`Part ${it.part}'s opener takes a shape: set its art4: { shape } (skill, Images: "Shapes (company guides)")`); });
+      // one family for the whole guide: never three-dimensional with flat shapes, and flat ones in one style
+      const S = window.SHAPES;
+      if (S) {
+        const used = [];
+        if (G.coverShapes && S.cover[G.coverShapes]) used.push([`the cover's ${G.coverShapes}`, S.cover[G.coverShapes].family]);
+        G.parts.forEach((pt) => { if (pt.art4 && pt.art4.shape && S.family[pt.art4.shape]) used.push([`Part ${pt.n}'s ${pt.art4.shape}`, S.family[pt.art4.shape]]); });
+        const fams = [...new Set(used.map(([, fm]) => fm))];
+        if (fams.length > 1) say(`A company guide's shapes come from one family, so the cover and every opener look like one set: ${used.map(([w, fm]) => `${w} is ${fm}`).join(", ")} (skill, Images: "Shapes (company guides)")`);
+      }
       return;
     }
     const ok = String(G.generatedOK || "").trim() !== "";

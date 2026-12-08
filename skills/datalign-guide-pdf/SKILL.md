@@ -113,7 +113,7 @@ Then group the article pages into chapters:
 
 Read the page before and after each page you set. Give each page one reading task. Signal any change of example, population or time period before the reader compares numbers.
 
-- **Cover.** Guide title, short lead, one button, one picture. The title must read first at thumbnail size. A topic guide's dark cover uses the theme's darkest stop with white type and the white logo, and its illustration below; the cover is the only dark page at the first level. A city guide's cover is a full-bleed photograph with the title block in its clean sky (Images, "City guide cover"). A company guide's cover has the title block at the top, a band of shapes in the middle and the copy's awards at the foot (Images, "Shapes (company guides)").
+- **Cover.** Guide title, short lead, one button, one picture. The title must read first at thumbnail size. A topic guide's dark cover uses the theme's darkest stop with white type and the white logo, and its illustration below; the cover is the only dark page at the first level. A city guide's cover is a full-bleed photograph with the title block in its clean sky (Images, "City guide cover"). A company guide's cover sits on the theme's darkest with white type, the title block at the top, a band of shapes in the middle and the copy's awards at the foot (Images, "Shapes (company guides)").
 - **Contents.** Chapter name and its summary on the left rail; the page range right-aligned on the chapter name's baseline. The chapter name is the link. Page numbers come from the final page sequence, never typed: pages move when articles split.
 - **Chapter opener.** Part label, title, short lead and the linked topic list together on a light field (white, a light neutral or a pale tint of the theme) above one picture (an illustration; a photograph in a city guide; shapes in a company guide) that runs edge to edge across the bottom, 612 pt wide and about 44% of the page. Title, lead and topic names in black; the Part label and "In this chapter" in the theme colour, so the two labels mark the chapter's place in the guide while the words people read stay black. Use the palette tool's `op-label` (the accent walked darker along the theme's own gradient until 4.8:1 on the opener field), never the paper accent, which falls under 4.5:1 on a pale tint. The folio sits upper right because the image reaches the bottom edge. Never a dark opener: a dark cover and light openers keep the two levels apart.
 - **Question or statement page.** A pause before a real shift or a worked answer, used only when the next page answers it. On white, one black question or verified quotation from the left rail, starting at the same height on every such page (285 pt from the top, a little below the middle), with the attribution in gray and the folio. Only for 20 words or fewer: at 48 pt a longer text runs off the page. A longer set-off definition or quotation stays in its article as a callout (Work Sans Semibold 20 / 24, 48 pt above and below), right after the paragraph that introduces it.
@@ -295,38 +295,40 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 - The button keeps the accent fill with white text.
 
 **Shapes (company guides)** (design decision, December 2026). A company guide's cover and chapter openers carry geometric shapes the kit draws from the theme's five colours, in place of photographs or illustrations: they read as modern and calm, belong to no one, and never show the company. You choose a type in `content.js`; the kit draws it at the size the page leaves (`references/kit.md`).
-- **Cover:** `GUIDE.coverShapes` takes one of four types, and the type sets the ground. The title block sits at the top, the shapes fill the band between the button and the awards, and the copy's awards stand at the foot with their laurels (`GUIDE.coverAwards`).
+- **Cover:** `GUIDE.coverShapes` takes one of four types. Every cover sits on the theme's darkest with white type, never on white (design decision, December 2026): a white cover reads as an unfinished page. The title block sits at the top, the shapes fill the band between the button and the awards, and the copy's awards stand at the foot with their laurels (`GUIDE.coverAwards`).
 
-  | Type | Ground | What it says |
+  | Type | Family | What it says |
   |---|---|---|
-  | `routes` | White | Four lines share one station, then each leaves at its own point and height: what comes next is personal |
-  | `steps` | The theme's darkest | Blocks rise in steps across the page, lighter as they climb: shares vesting |
-  | `circles` | The theme's darkest | One circle caught in motion, gaining strength as it rises: the listing |
-  | `quarters` | White | Quarter circles keep changing direction: one decision turning into the next |
+  | `routes` | lines | Four lines share one station, then each leaves at its own point and height: what comes next is personal |
+  | `circles` | circles | One circle caught in motion, gaining strength as it rises: the listing |
+  | `quarters` | quarters | Quarter circles keep changing direction: one decision turning into the next |
+  | `steps` | solid (3D) | Blocks rise in steps across the page, lighter as they climb: shares vesting |
 
 - **Chapter openers:** each part's `art4: { shape }`, on the opener field, running off the left, right and bottom edges.
 
-  | Type | What it says |
-  |---|---|
-  | `fit` | A field of quarter circles; at its centre four meet and close into one circle: the right fit |
-  | `steps` | White blocks climbing in steps out of the foot of the page: vesting |
-  | `stepRoute` | Three lines climb in steps with a station at every step: vesting dates |
-  | `rising` | One circle rises out of the foot and ends solid: the listing |
-  | `turn` | Six lines rise and turn together: every grant turns at the listing |
-  | `fourWays` | Four lines leave one station in four directions: hold, sell over time, give, borrow |
-  | `oneIntoMany` | One large circle, and the same weight spread across smaller ones: diversifying |
-  | `arcTiles` | Tiles of arcs join into continuous paths: one decision connects to the next |
-  | `ripples` | Rings spread from one point: one decision affects several others |
-  | `circlesInSquares` | Large squares, one circle each, open squares between: no two people want the same thing |
-  | `blocks` | One symmetrical stepped block of cubes: building up as you vest |
-  | `dots` | Dots grow from left to right: what accrues over time |
-  | `cornerSquares` | Squares sharing one corner, standing on the foot: a grant inside a plan inside your wealth |
-  | `clock` | Circles split in two, the split turning a little further each time: timing |
-  | `waves` | Stripes ripple more towards the right: the price can move between payout and sale |
-  | `fan` | Segments open out from one point: one holding, several directions |
-  | `twoCorners` | Rings from the two bottom corners cross in the middle: two ways of looking at one position |
+  | Type | Family | What it says |
+  |---|---|---|
+  | `stepRoute` | lines | Three lines climb in steps with a station at every step: vesting dates |
+  | `turn` | lines | Six lines rise and turn together: every grant turns at the listing |
+  | `fourWays` | lines | Four lines leave one station in four directions: hold, sell over time, give, borrow |
+  | `arcTiles` | lines | Tiles of arcs join into continuous paths: one decision connects to the next |
+  | `waves` | lines | Stripes ripple more towards the right: the price can move between payout and sale |
+  | `twoCorners` | lines | Rings from the two bottom corners cross in the middle: two ways of looking at one position |
+  | `rising` | circles | One circle rises out of the foot and ends solid: the listing |
+  | `oneIntoMany` | circles | One large circle, and the same weight spread across smaller ones: diversifying |
+  | `ripples` | circles | Rings spread from one point: one decision affects several others |
+  | `circlesInSquares` | circles | Large squares, one circle each, open squares between: no two people want the same thing |
+  | `dots` | circles | Dots grow from left to right: what accrues over time |
+  | `clock` | circles | Circles split in two, the split turning a little further each time: timing |
+  | `fan` | circles | Segments open out from one point: one holding, several directions |
+  | `fit` | quarters | A field of quarter circles; at its centre four meet and close into one circle: the right fit |
+  | `steps` | solid (3D) | White blocks climbing in steps out of the foot of the page: vesting |
+  | `blocks` | solid (3D) | One symmetrical stepped block of cubes: building up as you vest |
+  | `cornerSquares` | squares | Squares sharing one corner, standing on the foot: a grant inside a plan inside your wealth |
 
-- **Choose by the chapter:** brief each like a picture, the chapter's question and the type whose idea fits it, in one sentence ("Part 4, once the lockup ends, what are my choices? `fourWays`: four lines leave one station: hold, sell over time, give, borrow"). Give each chapter a different type; the cover's type may come back on the chapter it fits best. Propose the set in your first message.
+- **One family per guide** (design decision, December 2026): the cover and every opener come from the same family, so the chapters look like one set. Three-dimensional shapes (solid) never mix with flat ones, and flat ones keep to one style too: lines with lines, circles with circles. The kit stops a guide that mixes them. Choose the family first, from the cover's idea and the number of chapters: a guide needs a different opener type for each chapter, so lines (six openers) and circles (seven) serve any guide, solid (two) and quarters (one) only a short one, and squares has no cover yet.
+
+- **Choose by the chapter, within the family:** brief each like a picture, the chapter's question and the type whose idea fits it, in one sentence ("Part 4, once the lockup ends, what are my choices? `fourWays`: four lines leave one station: hold, sell over time, give, borrow"). Give each chapter a different type; the cover's type may come back on the chapter it fits best. Propose the set in your first message.
 - **Balance** (design decision, December 2026): a page of shapes is either one object, centred or symmetrical, or a field that breathes, with large modules and open space between them. A single object off to one side read as unbalanced, a grid of many small ringed circles as too much, and a lone circle or two lines as unfinished. The types in the kit are the ones that passed; never draw a type of your own without the design team.
 - **Colour:** only the theme's stops, which `palette.mjs` writes into `theme.css` (`--s0` … `--s4`), plus white. Never the company's brand colours, logo, products or offices: the guide would look as if the company sent it, and it didn't.
 - **Nothing copied** (design decision, December 2026): every type is built from general geometric techniques (lines, steps, quarter circles, rings, cubes, dots, waves, a fan), never from a particular artwork. A new type keeps to that: never an artist's composition, proportions or colour scheme, and never an artist's name on it.
