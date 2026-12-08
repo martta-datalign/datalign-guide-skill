@@ -1,11 +1,11 @@
 // Test fixture (not an example to copy): synthetic "photographs" whose main subject sits at a known place, to check that
 // the kit frames each photo around its subject, and the awards block with its laurel branches. All copy is placeholder.
 const GUIDE = {
-  kind: "company",
+  kind: "city",
   series: "Test fixture",
   title: "Photo framing",
   coverTitle: "Photos framed around their subject",
-  subtitle: "Placeholder lead for the cover of a company guide set in San Francisco.",
+  subtitle: "Placeholder lead for the cover of a city guide.",
   ctaLabel: "Find an advisor",
   ctaUrl: "https://example.com",
   // the subject (the row of houses) sits right of the photo's centre: a centred crop would cut it

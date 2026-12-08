@@ -35,7 +35,7 @@ fs.mkdirSync(path.join(dir, "out"), { recursive: true });
 const snap = path.join(dir, "_kit");
 fs.rmSync(snap, { recursive: true, force: true });
 fs.mkdirSync(snap, { recursive: true });
-for (const f of ["v4.css", "kit4.js", "logo.js"]) fs.copyFileSync(path.join(KIT, f), path.join(snap, f));
+for (const f of ["v4.css", "kit4.js", "logo.js", "shapes.js"]) fs.copyFileSync(path.join(KIT, f), path.join(snap, f));
 fs.cpSync(path.join(KIT, "fonts"), path.join(snap, "fonts"), { recursive: true });
 let version = "unknown";
 try { version = fs.readFileSync(path.join(KIT, "VERSION"), "utf8").trim(); } catch {}

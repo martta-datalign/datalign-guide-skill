@@ -41,7 +41,7 @@ const node = (file, more = [], opts = {}) => spawnSync(process.execPath, [file, 
 
 // ~/.datalign-guide is replaced on every update: never delete anything in it the kit didn't put there
 const KIT_ENTRIES = new Set(["VERSION", "config.json", "examples", "fonts", "kit4.js", "logo.js", "node_modules", "package-lock.json",
-  "package.json", "templates", "themes.json", "tools", "v4.css", ".DS_Store"]);
+  "package.json", "shapes.js", "templates", "themes.json", "tools", "v4.css", ".DS_Store"]);
 const strangers = () => { try { return fs.readdirSync(KIT).filter((f) => !KIT_ENTRIES.has(f)); } catch { return []; } };
 const guardKit = () => {
   const s = strangers();

@@ -351,3 +351,17 @@ table.tb { width: 100%; border-collapse: collapse; }
    note after it, keeps 64 pt from the caption's baseline to the next text's first (48 pt elsewhere): the caption and the
    text are the same black regular type, so the space alone tells the figure's words from the explanation */
 .ex.cap-end + * { margin-top: 59.5px !important; }
+
+/* a company guide's cover (design decision, December 2026): title block at the top, shapes in the middle, the copy's
+   awards at the foot; white ground with black type, or the theme's dark with white type, as the shape type sets */
+.cover.shapes .cv { top: 112px; width: var(--w); }
+.cover.shapes .cv .lead { width: var(--measure); color: inherit; }
+.cover.shapes .cv .series { color: inherit; }
+.cover.shapes.light { background: #fff; color: var(--text); }
+.cover.shapes.light .logo, .cover.shapes.light .cv-meta { color: var(--text); }
+.cover.shapes.light .btn { background: var(--accent); color: #fff; }
+.cover.shapes.dark .btn { background: var(--light); color: var(--text); }
+.cover.shapes .cv-shapes { position: absolute; left: 0; width: 816px; }
+.cover.shapes .awards { position: absolute; left: var(--l); bottom: 36px; grid-template-columns: max-content max-content; column-gap: 12px; }
+.cover.shapes .aw-t { white-space: nowrap; }
+.op4 .band.shape svg { display: block; }

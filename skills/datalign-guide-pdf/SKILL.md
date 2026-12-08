@@ -1,6 +1,6 @@
 ---
 name: datalign-guide-pdf
-description: "Turn the approved text of a Datalign guide into a PDF in the Datalign publication style: High Net Worth, retirement, city guides, company guides (for one company's employees) and any future guide. Use when someone from communications hands over guide copy, asks for a new guide or a new edition, a page or exhibit in a guide, a theme change, illustrations for a guide, or a consistency review of a guide PDF. Triggers on: Datalign guide, financial guide, publication, PDF guide, city guide, company guide, employee guide, high net worth guide, retirement guide, chapter opener, cover, exhibit, theme, palette."
+description: "Turn the approved text of a Datalign guide into a PDF in the Datalign publication style: High Net Worth, retirement, city guides, company guides (for the employees of a listed or about-to-list company that grants them equity) and any future guide. Use when someone from communications hands over guide copy, asks for a new guide or a new edition, a page or exhibit in a guide, a theme change, illustrations for a guide, or a consistency review of a guide PDF. Triggers on: Datalign guide, financial guide, publication, PDF guide, city guide, company guide, employee guide, high net worth guide, retirement guide, chapter opener, cover, exhibit, theme, palette."
 ---
 
 # Datalign guide PDF
@@ -17,26 +17,25 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
 2. **Recommend themes that fit this guide** (design decision, December 2026). Use the theme the user named. Otherwise think before you offer any: the theme sets the mood of the cover, every opener and the button, and one that fights the subject undercuts the copy. Weigh, for this guide:
    - **The subject and the feeling it should leave:** steady and calm for retirement and estate planning, confident and quiet for wealth, warm and encouraging for a first job, gentle for a hard subject (divorce, debt, a death in the family).
    - **The reader:** life stage and age. Loud themes read young: right for early-career readers, wrong for retirees and wealthy families.
-   - **The pictures** (judge the kind of guide, step 3, first): a city or company guide's theme must sit with the city's real daylight colours (water and evergreens, brick, desert stone), from the user's photos once they arrive. A topic guide's theme is carried by objects in its illustrations: pick one the subject's objects can hold.
+   - **The pictures** (judge the kind of guide, step 3, first): a city guide's theme must sit with the city's real daylight colours (water and evergreens, brick, desert stone), from the user's photos once they arrive. A company guide's pictures are shapes drawn from the theme's five colours: a theme whose colours change hue (Aurora Night: night blue, violet, blue, mint) gives them range, where a one-hue theme reads flatter; never the company's own brand colours, which would make the guide look as if the company sent it. A topic guide's theme is carried by objects in its illustrations: pick one the subject's objects can hold.
    - **Red near numbers** reads as a loss in a money guide.
    - **The series:** when you can see the user's other guides, avoid the theme of a recent guide for the same readers.
    Start from the "Reads as" and "Fits" columns in `references/theme-palettes.md`, but judge this guide, not its category. Never offer a theme marked "fails the kit". Then ask "Which Datalign theme should this guide use?" with three to five themes, the best first marked "(recommended)", each with one line on why it suits this guide ("Deep Ocean: calm and steady, and its blues sit with Seattle's water"), and link the full list. Never list themes in the file's order or pick them at random.
-   In the same message, ask: "Should the back cover carry the QR code to the Datalign form?" (design decision, December 2026). Yes → `qr: true` on the back page (Pages, "Back cover"). Ask every time: some guides go out where a QR code doesn't belong. For a city or company guide, the same message says which kind you judged and asks for the photographs (step 3): the user hears it before any picture exists.
+   In the same message, ask: "Should the back cover carry the QR code to the Datalign form?" (design decision, December 2026). Yes → `qr: true` on the back page (Pages, "Back cover"). Ask every time: some guides go out where a QR code doesn't belong. The same message says which kind of guide you judged (step 3): for a city guide it asks for the photographs, and for a company guide it proposes a shape for the cover and each chapter opener (Images, "Shapes (company guides)"), so the user hears the plan before any picture exists.
 3. **Images: judge the kind of guide yourself, from the content** (design decision, December 2026). Never ask the user whether it is a city or company guide: judge it, write it in `GUIDE.kind` (`"topic"`, `"city"` or `"company"`; the render stops without it) and say which and why in your first message, so a wrong call is caught before any picture is made.
    ```
    Who is the guide for?
    ├── People living in one city or metro area: the title or cover names it ("Atlanta", "Chicago")
    │     and its chapters cover living there (housing, getting around, local taxes) → a city guide.
-   ├── The employees of one company: the copy names the company and is written for its people,
-   │     anywhere in it: the title, cover, introduction or a chapter ("for Fernwick Freight
-   │     employees", "prepared for the people of …", its 401(k) match, its stock awards or equity)
-   │     → a company guide, even when most chapters are general money topics (design decision,
-   │     December 2026). It looks exactly like a city guide, set in the city where
-   │     those employees work: Fernwick Freight → Seattle, Quillmoor AI → San Francisco (fictional
-   │     companies; the city is what matters). That is usually the
-   │     headquarters; an office the copy names wins. No clear home city (remote-first, several
-   │     equal hubs) → ask the user which city: the only question about the kind of guide.
-   │   City and company guides → real photographs of the city, provided by the user. Ask for them
+   ├── The employees of one company that is listed or about to list and grants them equity (stock
+   │     options, RSUs): the copy names the company and is written for its people, anywhere in it:
+   │     the title, cover, introduction or a chapter ("for Fernwick Freight employees", its IPO, its
+   │     stock awards, its lockup) → a company guide, even when most chapters are general money
+   │     topics (design decision, December 2026). Its pictures are geometric shapes the kit draws
+   │     from the theme: no photographs, no generated illustrations, nothing to ask the user for
+   │     (Images, "Shapes (company guides)"). Written for one company's people, but the company
+   │     isn't listed or about to list, or grants no equity → ask the user which kind of guide it is.
+   │   City guides → real photographs of the city, provided by the user. Ask for them
    │     in your first message (step 2): "Please send the photographs for the cover and each chapter
    │     opener, and tell me where each one comes from", with one line on what each should show
    │     (Images, "Brief every image"). Generate nothing and place nothing until the user answers
@@ -48,13 +47,13 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
    │       make every picture of the guide that way (topic-guide branch below, with the topic
    │       guide's cover and openers). Illustrations only, never a photo-like picture of the city:
    │       residents spot a generated street or skyline as a fake at once. They show the city's
-   │       everyday life, and in a company guide never the company. No answer, or no → leave the
+   │       everyday life. No answer, or no → leave the
    │       pictures out until photographs arrive.
    └── Neither: a topic guide (retirement, high net worth, pensions, financial wellness): written for
          no one company's or city's people, though it may name one in an example → generated
-         illustrations. Not sure whether the copy is written for one company's or one city's people
-         → treat it as a company or city guide and ask for photographs: a wrong guess costs one
-         question, generated pictures in a company guide cost the guide.
+         illustrations. Not sure whether the copy is written for one city's people → treat it as a
+         city guide and ask for photographs: a wrong guess costs one question. Not sure whether it is
+         written for one company's people → ask which kind it is.
          Every illustration comes from GPT's image model (design decision, December 2026): the
          style was tuned on it, and other models' pictures came out far worse. Find the way to
          reach it yourself; ask only when you find none:
@@ -72,7 +71,7 @@ Every guide is US Letter. Sizes and positions below are in PDF points (612 × 79
          Both found → GPT's own tool first. Never suggest an image tool that doesn't use GPT's
          model. Say which tool you are using when you confirm the plan, so the user can redirect you.
    ```
-   State your judgement in your first message and again in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"; "Judged a company guide for Fernwick Freight employees, set in Seattle, where the company has its headquarters"), so a wrong call is easy to spot. Then follow "Images".
+   State your judgement in your first message and again in the hand-off ("Judged a city guide: the title names Atlanta and every chapter is about living there"; "Judged a company guide: written for Fernwick Freight employees ahead of its listing, so its pictures are shapes"), so a wrong call is easy to spot. Then follow "Images".
 4. **Sort the content** into page types (Sorting the content).
 5. **Fill no gap with your own words.** When a slot has no copy (a chapter title or lead, the cover lead, a button label, a caption), propose wording, list it in the hand-off as "Proposed, needs approval", and mark it in the content file with `// PROPOSED: <why>`. Never ship a proposed line as if it were approved.
 6. **Plan the pages**: one reading task per page (Pages), each exhibit kept from the copy's own chart or chosen from the ladder (Exhibits).
@@ -114,9 +113,9 @@ Then group the article pages into chapters:
 
 Read the page before and after each page you set. Give each page one reading task. Signal any change of example, population or time period before the reader compares numbers.
 
-- **Cover.** Guide title, short lead, one button, one picture. The title must read first at thumbnail size. A topic guide's dark cover uses the theme's darkest stop with white type and the white logo, and its illustration below; the cover is the only dark page at the first level. A city guide's cover is a full-bleed photograph with the title block in its clean sky (Images, "City guide cover").
+- **Cover.** Guide title, short lead, one button, one picture. The title must read first at thumbnail size. A topic guide's dark cover uses the theme's darkest stop with white type and the white logo, and its illustration below; the cover is the only dark page at the first level. A city guide's cover is a full-bleed photograph with the title block in its clean sky (Images, "City guide cover"). A company guide's cover has the title block at the top, a band of shapes in the middle and the copy's awards at the foot (Images, "Shapes (company guides)").
 - **Contents.** Chapter name and its summary on the left rail; the page range right-aligned on the chapter name's baseline. The chapter name is the link. Page numbers come from the final page sequence, never typed: pages move when articles split.
-- **Chapter opener.** Part label, title, short lead and the linked topic list together on a light field (white, a light neutral or a pale tint of the theme) above one picture (an illustration; a photograph in a city or company guide) that runs edge to edge across the bottom, 612 pt wide and about 44% of the page. Title, lead and topic names in black; the Part label and "In this chapter" in the theme colour, so the two labels mark the chapter's place in the guide while the words people read stay black. Use the palette tool's `op-label` (the accent walked darker along the theme's own gradient until 4.8:1 on the opener field), never the paper accent, which falls under 4.5:1 on a pale tint. The folio sits upper right because the image reaches the bottom edge. Never a dark opener: a dark cover and light openers keep the two levels apart.
+- **Chapter opener.** Part label, title, short lead and the linked topic list together on a light field (white, a light neutral or a pale tint of the theme) above one picture (an illustration; a photograph in a city guide; shapes in a company guide) that runs edge to edge across the bottom, 612 pt wide and about 44% of the page. Title, lead and topic names in black; the Part label and "In this chapter" in the theme colour, so the two labels mark the chapter's place in the guide while the words people read stay black. Use the palette tool's `op-label` (the accent walked darker along the theme's own gradient until 4.8:1 on the opener field), never the paper accent, which falls under 4.5:1 on a pale tint. The folio sits upper right because the image reaches the bottom edge. Never a dark opener: a dark cover and light openers keep the two levels apart.
 - **Question or statement page.** A pause before a real shift or a worked answer, used only when the next page answers it. On white, one black question or verified quotation from the left rail, starting at the same height on every such page (285 pt from the top, a little below the middle), with the attribution in gray and the folio. Only for 20 words or fewer: at 48 pt a longer text runs off the page. A longer set-off definition or quotation stays in its article as a callout (Work Sans Semibold 20 / 24, 48 pt above and below), right after the paragraph that introduces it.
 - **Article page.** Headline, lead, at most one exhibit, then the rest of the content's text, then sources. When the content interleaves paragraphs, subheads, lists, the exhibit and a "Take action" list, keep its order exactly (in the kit, a topic's `body`) rather than forcing it into lead, exhibit, rest.
 - **"Take action" and other tick lists inside an article.** The content's own label in Semibold, then each item with an empty tick box hanging at the rail and its first sentence in Semibold, as the content sets it. No tinted box behind it: 48 pt of space above sets it apart.
@@ -244,7 +243,7 @@ Measure text gaps between baselines.
 
 ## Images
 
-Process step 3 decides the source: generated illustrations for a topic guide, photographs from the user for a city or company guide (a city or company guide takes generated illustrations only when the user has no photographs and said yes to them, and then every picture is one: never a mix). Every picture gets the same brief and the same review. For a city or company guide the brief is what you ask the user for ("a daylight street of homes in an Atlanta neighbourhood, for the housing chapter").
+Process step 3 decides the source: generated illustrations for a topic guide, photographs from the user for a city guide (a city guide takes generated illustrations only when the user has no photographs and said yes to them, and then every picture is one: never a mix), and shapes the kit draws for a company guide (their own section below). Every photograph and illustration gets the same brief and the same review. For a city guide the brief is what you ask the user for ("a daylight street of homes in an Atlanta neighbourhood, for the housing chapter").
 
 **Brief every image before it exists.**
 1. Write the page's question or promise, the specific subject that expresses it, and the connection in one sentence.
@@ -276,8 +275,7 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 4. Render the proof without the pictures meanwhile: the cover and the openers keep their colour fields. Say which pictures are missing.
 5. When the pictures come back, review each one (Review every image) before placing it, and re-brief any that fail.
 
-**Photographs (city and company guides).** A city guide shows the real city in photographs, on the cover and the chapter openers, and the user provides every one of them; a company guide does the same with the city its employees work in; topic guides use generated illustrations.
-- A company guide shows the city, never the company: no campus, headquarters, office, logo or product, even when the building is a famous landmark. Pictures of the employer make the guide look as if the company sent or endorsed it, and it did neither.
+**Photographs (city guides).** A city guide shows the real city in photographs, on the cover and the chapter openers, and the user provides every one of them; topic guides use generated illustrations, company guides the kit's shapes.
 - Source: ask where each photo comes from before using it. The user's own or commissioned photos, or a licence from a library (Unsplash, Unsplash+, Adobe Stock): allowed. Pinterest, Google Images or any other website: never, because those photos belong to someone else and give no right to reuse. Credit every photo on the disclosures page ("Photography: <photographer> / Unsplash").
 - A chapter with no usable photo: tell the user what it needs, from the brief, and leave that opener without a picture until it arrives. Never fill the gap with a generated image or a photo you found yourself.
 - Subject: places residents use (a park, a neighbourhood street, a transit platform, a trail), not only landmarks; the chapter's own subject when there is one (homes for housing, a platform or trail for getting around).
@@ -291,10 +289,48 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 - On an opener the photo fills the band with a hard edge, no fade: a photo's top carries detail.
 - **Frame each photo around its main subject** (design decision, December 2026). A photo fills a fixed frame, and left to itself the frame keeps the photo's middle: a landscape photo on the portrait cover loses more than half its width, an opener band keeps a strip across it, and whatever sits in the middle (an empty street, sky) wins over what the photo was chosen for. Before placing a photo, name its main subject from its brief (the row of Victorian houses, not "San Francisco") and mark it with `subject`: its box on the photo as [left, top, right, bottom], fractions of the photo's width and height, drawn tight around the subject's edges as you see them in the photo. The kit moves the photo so the subject sits as near the middle of what the reader sees as the photo allows: an opener's band, or on the cover the photo below the cover's words. It stops the render when the frame would cut the subject, or when a cover's subject reaches up behind the words. Then mark a tighter subject only if it still says the chapter (the bridge's tower and its cables, not half the bridge); otherwise ask for another photo. Never shrink the box just to pass the check. At page size, check that the subject reads first, whole.
 
-**City and company guide cover** (design decision, December 2026). The photograph fills the cover and the title block sits in its sky.
+**City guide cover** (design decision, December 2026). The photograph fills the cover and the title block sits in its sky.
 - Choose the cover photo for a clean sky over the top 40% of the page, where the series label, title, lead and button sit. If no candidate has one, ask for another photo. Never set the title over buildings or trees, and never rescue it with a gradient or a tinted box.
 - Ink: black type and logo on a pale sky (the default), white on a deep one (`coverPhoto.ink: "light"`). Run `node ~/.datalign-guide/tools/cover-contrast.mjs <guide.html>`: it measures the photo behind each line of cover type. The title needs at least 3:1 against the darkest 5% of its background for black type (the brightest 5% for white), the smaller lines at least 4.5:1. If neither ink passes, choose another photo: the frame follows the photo's subject, so the sky behind the words can't be moved.
 - The button keeps the accent fill with white text.
+
+**Shapes (company guides)** (design decision, December 2026). A company guide's cover and chapter openers carry geometric shapes the kit draws from the theme's five colours, in place of photographs or illustrations: they read as modern and calm, belong to no one, and never show the company. You choose a type in `content.js`; the kit draws it at the size the page leaves (`references/kit.md`).
+- **Cover:** `GUIDE.coverShapes` takes one of four types, and the type sets the ground. The title block sits at the top, the shapes fill the band between the button and the awards, and the copy's awards stand at the foot with their laurels (`GUIDE.coverAwards`).
+
+  | Type | Ground | What it says |
+  |---|---|---|
+  | `routes` | White | Four lines share one station, then each leaves at its own point and height: what comes next is personal |
+  | `steps` | The theme's darkest | Blocks rise in steps across the page, lighter as they climb: shares vesting |
+  | `circles` | The theme's darkest | One circle caught in motion, gaining strength as it rises: the listing |
+  | `quarters` | White | Quarter circles keep changing direction: one decision turning into the next |
+
+- **Chapter openers:** each part's `art4: { shape }`, on the opener field, running off the left, right and bottom edges.
+
+  | Type | What it says |
+  |---|---|
+  | `fit` | A field of quarter circles; at its centre four meet and close into one circle: the right fit |
+  | `steps` | White blocks climbing in steps out of the foot of the page: vesting |
+  | `stepRoute` | Three lines climb in steps with a station at every step: vesting dates |
+  | `rising` | One circle rises out of the foot and ends solid: the listing |
+  | `turn` | Six lines rise and turn together: every grant turns at the listing |
+  | `fourWays` | Four lines leave one station in four directions: hold, sell over time, give, borrow |
+  | `oneIntoMany` | One large circle, and the same weight spread across smaller ones: diversifying |
+  | `arcTiles` | Tiles of arcs join into continuous paths: one decision connects to the next |
+  | `ripples` | Rings spread from one point: one decision affects several others |
+  | `circlesInSquares` | Large squares, one circle each, open squares between: no two people want the same thing |
+  | `blocks` | One symmetrical stepped block of cubes: building up as you vest |
+  | `dots` | Dots grow from left to right: what accrues over time |
+  | `cornerSquares` | Squares sharing one corner, standing on the foot: a grant inside a plan inside your wealth |
+  | `clock` | Circles split in two, the split turning a little further each time: timing |
+  | `waves` | Stripes ripple more towards the right: the price can move between payout and sale |
+  | `fan` | Segments open out from one point: one holding, several directions |
+  | `twoCorners` | Rings from the two bottom corners cross in the middle: two ways of looking at one position |
+
+- **Choose by the chapter:** brief each like a picture, the chapter's question and the type whose idea fits it, in one sentence ("Part 4, once the lockup ends, what are my choices? `fourWays`: four lines leave one station: hold, sell over time, give, borrow"). Give each chapter a different type; the cover's type may come back on the chapter it fits best. Propose the set in your first message.
+- **Balance** (design decision, December 2026): a page of shapes is either one object, centred or symmetrical, or a field that breathes, with large modules and open space between them. A single object off to one side read as unbalanced, a grid of many small ringed circles as too much, and a lone circle or two lines as unfinished. The types in the kit are the ones that passed; never draw a type of your own without the design team.
+- **Colour:** only the theme's stops, which `palette.mjs` writes into `theme.css` (`--s0` … `--s4`), plus white. Never the company's brand colours, logo, products or offices: the guide would look as if the company sent it, and it didn't.
+- **Nothing copied** (design decision, December 2026): every type is built from general geometric techniques (lines, steps, quarter circles, rings, cubes, dots, waves, a fan), never from a particular artwork. A new type keeps to that: never an artist's composition, proportions or colour scheme, and never an artist's name on it.
+- **Review at thumbnail size:** each opener's shape reads as different from its neighbours', and the cover's title still reads first.
 
 **Review every image before placing it.**
 - **Subject:** a reader who sees the opener before its title can guess the chapter, or sees why the picture belongs once they read it.
@@ -303,7 +339,7 @@ Process step 3 decides the source: generated illustrations for a topic guide, ph
 - **Cover at thumbnail size:** the title reads first. If the illustration pulls the eye first, remove competing objects and busy, high-contrast detail before touching the type.
 - **Opener at thumbnail size:** the subject reads and belongs to the chapter. At page size: the full headline has contrast, the grain survives, the edges crop cleanly.
 - **Resolution:** at least 2550 px across a full-width placement (300 ppi on a 612 pt page). Smaller images print soft.
-- Never an image on an article page: the exhibit is the picture. Never draw illustrations in code: they read as machine-made.
+- Never an image on an article page: the exhibit is the picture. Never draw illustrations in code: they read as machine-made (the kit's shapes for company guides are shapes, not illustrations).
 
 ## Review
 
@@ -335,7 +371,8 @@ After any layout change, render and review the affected pages again. For a Figma
 - Never cut copy to make room: split the page.
 - Never change a type size, leading or gap to make one page fit.
 - Never more than one exhibit or one button on a page.
-- Never generate or place a picture for a city or company guide before the user has answered the photo request, and generate one only after the user said generated illustrations are fine (`GUIDE.generatedOK`): illustrations, never a photo-like picture. Never call a guide a topic guide to skip the question.
-- Never an image whose source the user cannot name, a recognisable face (except the byline photo the copy supplies of the person named), or an illustration drawn in code.
+- Never generate or place a picture for a city guide before the user has answered the photo request, and generate one only after the user said generated illustrations are fine (`GUIDE.generatedOK`): illustrations, never a photo-like picture. Never call a guide a topic guide to skip the question.
+- Never a photograph or a generated illustration in a company guide: its pictures are the kit's shapes.
+- Never an image whose source the user cannot name, a recognisable face (except the byline photo the copy supplies of the person named), or an illustration drawn in code (the kit's shapes for company guides aren't illustrations).
 - Never palette-coloured text on a reading page, or a dark chapter opener.
 - Never one of Datalign's awards without its laurel branches on both sides.

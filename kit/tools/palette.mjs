@@ -114,6 +114,14 @@ console.log(`${name}: ${stops.join(" → ")}`);
 report.forEach(([k, v, n]) => console.log(`  ${k.padEnd(9)} ${v || "—"}  ${n}`));
 console.log(fails.length ? `FAIL: ${fails.join("; ")}` : "PASS");
 
+// the stops light → dark, for the shapes of company guides (kit/shapes.js); "multi" when they change hue (more than
+// 40 degrees between the middle three), so the shapes' colour ramps walk through the middle stop instead of greying
+const hueOf = (h) => { const [r, g, b] = rgb(h).map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (!d) return 0; const x = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (x * 60 + 360) % 360; };
+const byLight = [...stops].sort((a, b) => lum(b) - lum(a));
+const hues = byLight.slice(1, 4).map(hueOf), spread = Math.max(...hues.flatMap((a) => hues.map((b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)))));
+const shapeHues = spread > 40 ? "multi" : "one";
+
 const out = opt("--out");
 if (out && !fails.length) {
   fs.writeFileSync(out, `/* ${name} (Figma: Design System – Datalign Publications). Stops ${stops.join(" ")}.
@@ -121,6 +129,7 @@ if (out && !fails.length) {
 :root {
   --page: ${page}; --ink: ${ink}; --ink-2: ${ink2}; --ink-3: ${ink3}; --rule: ${rule};
   --accent: ${accent}; --light: ${lightest}; --dark: ${dark}; --cover-bg: ${cover}; --opener-bg: ${pale}; --opener-label: ${openerLabel};
+  --s0: ${byLight[0]}; --s1: ${byLight[1]}; --s2: ${byLight[2]}; --s3: ${byLight[3]}; --s4: ${byLight[4]}; --shape-hues: ${shapeHues};
 }
 `);
   console.log("wrote", out);

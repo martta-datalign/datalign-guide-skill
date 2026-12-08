@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0, December 2026
+
+- Company guides are for the employees of one company that is listed or about to list and grants them equity (stock options, RSUs). Their cover and chapter openers carry geometric shapes the kit draws from the theme, never photographs or generated illustrations, and the agent asks the user for no pictures. A copy written for one company's people that doesn't fit asks which kind of guide it is.
+- New `kit/shapes.js`: four cover types (`routes`, `steps`, `circles`, `quarters`, each with its ground) and seventeen opener types, chosen by the design team, drawn at the size the page leaves. `GUIDE.coverShapes`, `GUIDE.coverAwards` (the copy's awards with their laurels at the cover's foot) and each part's `art4: { shape }`.
+- The skill's rules for shapes: choose by the chapter, one type per chapter; one object centred or symmetrical, or a field that breathes; only the theme's colours, never the company's brand; built from general geometric techniques, never from a particular artwork.
+- `palette.mjs` writes the theme's five stops, light to dark, into `theme.css` (`--s0` … `--s4`), and whether they change hue.
+- The kit checks a company guide: a photograph or illustration, a cover without `coverShapes`, an opener without a shape or an unknown shape name stops the render.
+- City guides keep the user's photographs; the photo-framing test guide is now a city guide. A new test guide renders every shape.
+
 ## 0.10.1, December 2026
 
 - More space after a figure's caption: an exhibit that ends on a figure's caption, with no note after it, keeps 64 pt from the caption to the next text (48 pt before), so the caption no longer reads as the first line of the explanation below it.

@@ -244,6 +244,22 @@ const K = (() => {
   /* ------------------------------ pages ------------------------------ */
   const P = {
     cover() {
+      // a company guide's cover (design decision, December 2026): the title block at the top, a band of shapes drawn from
+      // the theme in the middle, the copy's awards with their laurels at the foot; the shape type sets the ground
+      if (G.coverShapes) {
+        const type = G.coverShapes, def = window.SHAPES && window.SHAPES.cover[type];
+        shell({ id: "cover", cls: `cover shapes ${def ? def.ground : "light"}`, folio: "none", inner: `
+          ${logo()}${coverMeta()}
+          <div class="cv">
+            ${G.series ? `<div class="series r-label">${G.series}</div>` : ""}
+            <h1 class="r-cover">${G.coverTitle}</h1>
+            ${G.subtitle ? `<p class="r-body lead">${G.subtitle}</p>` : ""}
+            ${G.ctaLabel ? `<a class="btn" href="${G.ctaUrl}">${G.ctaLabel}</a>` : ""}
+          </div>
+          <div class="cv-shapes" data-shape="cover:${type}"></div>
+          ${G.coverAwards ? B.awards({ items: G.coverAwards }) : ""}` });
+        return;
+      }
       // a city guide may open on a full-bleed photograph: the title sits in the photo's clean sky in black (check the contrast)
       if (G.coverPhoto) {
         const ph = G.coverPhoto;
@@ -293,7 +309,8 @@ const K = (() => {
           ${pt.lead || pt.desc ? `<p class="r-body lead">${pt.lead || pt.desc}</p>` : ""}
           <div class="ic"><div class="h r-label">In this chapter</div><div class="g">${pt.topics().map((t) => `<a href="#pg-${t.page}">${t.headline}<span>${pad(t.page)}</span></a>`).join("")}</div></div>
         </div>
-        ${a.src ? `<div class="band${G.openerArtFade ? " fade" : ""}"><img src="${a.src}" alt="" ${photoAttrs(a, `Part ${pt.n}'s picture`)}></div>` : ""}` });
+        ${a.src ? `<div class="band${G.openerArtFade ? " fade" : ""}"><img src="${a.src}" alt="" ${photoAttrs(a, `Part ${pt.n}'s picture`)}></div>` : ""}
+        ${a.shape ? `<div class="band shape" data-shape="opener:${a.shape}"></div>` : ""}` });
     },
     statement(p) {
       shell({ id: p.id, cls: "qp", inner: `<div class="q">${qText(p.text, !!p.by)}${p.by ? `<p class="r-body by">${p.by}</p>` : ""}</div>` });
@@ -564,6 +581,31 @@ const K = (() => {
       if (!p || Math.abs(p.val - sum) > p.tol + 1e-9) say(`Chart "${row.querySelector(".st-l").textContent}": the parts add up to ${sum}, but the total prints ${t.dataset.v}`);
     });
   }
+  // company-guide shapes (kit/shapes.js), drawn from the theme's stops (theme.css: --s0 … --s4, --shape-hues) at the
+  // height the page leaves them: on the cover, from 36 px under the words to 32 px above the awards (44 px above the foot
+  // without awards); on an opener, the band
+  function drawShapes() {
+    const els = [...document.querySelectorAll("[data-shape]")];
+    if (!els.length) return;
+    if (!window.SHAPES) { say("This guide asks for shapes but doesn't load _kit/shapes.js: add <script src=\"_kit/shapes.js\"></script> after logo.js in guide.html, and copy shapes.js from ~/.datalign-guide into _kit"); return; }
+    const css = getComputedStyle(document.documentElement), P = [0, 1, 2, 3, 4].map((i) => css.getPropertyValue(`--s${i}`).trim());
+    if (P.some((c) => !/^#[0-9a-fA-F]{6}$/.test(c))) { say("theme.css has no theme stops (--s0 … --s4) for the shapes: write it again with tools/palette.mjs <theme> <5 stops> --out theme.css"); return; }
+    const multi = css.getPropertyValue("--shape-hues").trim() === "multi";
+    els.forEach((el, n) => {
+      const [kind, type] = el.dataset.shape.split(":"), set = window.SHAPES[kind];
+      const draw = set && set[type] && (kind === "cover" ? set[type].draw : set[type]);
+      if (!draw) { say(`No ${kind} shape called "${type}": choose one of ${Object.keys(set || {}).join(", ")} (skill, Images: "Shapes (company guides)")`); return; }
+      const pg = el.closest(".page").getBoundingClientRect();
+      let H = el.getBoundingClientRect().height;
+      if (kind === "cover") {
+        const top = el.closest(".page").querySelector(".cv").getBoundingClientRect().bottom - pg.top + 36;
+        const aw = el.closest(".page").querySelector(".awards");
+        const bottom = aw ? aw.getBoundingClientRect().top - pg.top - 32 : pg.height - 44;
+        el.style.top = `${top}px`; H = bottom - top;
+      }
+      el.innerHTML = draw(P, Math.round(H), { id: `sh${n}`, multi });
+    });
+  }
   function fitOpenerArt() {
     document.querySelectorAll(".op4 .band").forEach((band) => {
       const pg = band.closest(".page").getBoundingClientRect();
@@ -604,6 +646,7 @@ const K = (() => {
       fitCharts();
       holdExhibits();
       fitOpenerArt();
+      drawShapes();
       fitCoverArt();
       fitBackQR();
       document.querySelectorAll("[data-anchor]").forEach((el) => { ids[el.dataset.anchor] = Number(el.closest(".page").dataset.page); });
@@ -714,6 +757,13 @@ const K = (() => {
       return;
     }
     if (kind === "topic") return;
+    // a company guide's pictures are shapes (design decision, December 2026): no photographs, no generated illustrations
+    if (kind === "company") {
+      if (G.coverPhoto || G.coverArt4 || G.parts.some((pt) => pt.art4 && pt.art4.src)) say("A company guide's pictures are shapes the kit draws from the theme, never photographs or generated illustrations: use coverShapes and each part's art4: { shape } (skill, Images: \"Shapes (company guides)\")");
+      if (!G.coverShapes) say(`A company guide's cover takes shapes: set GUIDE.coverShapes to one of ${Object.keys((window.SHAPES || { cover: {} }).cover).join(", ") || "the cover shapes in kit/shapes.js"}`);
+      G.sequence.filter((it) => it.type === "opener").forEach((it) => { const pt = G.parts.find((x) => x.n === it.part); if (!pt || !pt.art4 || !pt.art4.shape) say(`Part ${it.part}'s opener takes a shape: set its art4: { shape } (skill, Images: "Shapes (company guides)")`); });
+      return;
+    }
     const ok = String(G.generatedOK || "").trim() !== "";
     if (G.coverArt4 && !ok) say(`A ${kind} guide's cover is the user's photograph (coverPhoto), not a generated illustration (coverArt4). Generated illustrations only after the user said yes to them: their words and the date go in GUIDE.generatedOK`);
     if (ok) return;

@@ -46,11 +46,11 @@ Topic guides (retirement, pensions, financial wellness, …) get generated illus
 
 If it finds neither, it asks whether you have Figma. Without it, there's nothing to install: the agent gives you a ready-to-paste prompt for every picture, also saved in `images/prompts.md` in the guide folder. Make the pictures in ChatGPT (GPT's image model again), send them back, and the agent checks and places them.
 
-City guides and company guides use photographs you provide, so they don't need any of this. A company guide is written for one company's employees and is set in the city where they work, for example a company headquartered in Seattle gets Seattle. Its photographs show that city, never the company's offices or logo.
+City guides use photographs you provide, so they don't need any of this. Company guides don't either: a company guide is written for the employees of one company that is listed or about to list and grants them stock options or RSUs, and its cover and chapter openers carry geometric shapes the kit draws from the guide's theme. They never show the company: no logo, products, offices or brand colours.
 
 ## Make a guide
 
-1. **Have the approved copy ready:** Word, PDF or text. For a city or company guide, also have the photographs ready and know where each one comes from (your own, commissioned, or licensed from a library such as Unsplash or Adobe Stock). Never use photos from Pinterest, Google Images or other websites.
+1. **Have the approved copy ready:** Word, PDF or text. For a city guide, also have the photographs ready and know where each one comes from (your own, commissioned, or licensed from a library such as Unsplash or Adobe Stock). Never use photos from Pinterest, Google Images or other websites.
 2. **Open Claude Code or Codex and say:**
 
    > Make a Datalign guide PDF from this copy
@@ -60,10 +60,11 @@ City guides and company guides use photographs you provide, so they don't need a
    - which theme to use, unless you named one. It recommends three to five that suit the guide's subject and readers, says why for each, and links all 20 in [theme-palettes.md](skills/datalign-guide-pdf/references/theme-palettes.md);
    - whether the back cover should carry the QR code to the Datalign form (with the line "Scan to get matched with an advisor." right below it);
    - where to keep the guide's folder (it suggests `Documents/Datalign guides/<guide name>`);
-   - for a city or company guide, the photographs, in its first message (and, for a company with no clear home city, which city to show). It makes no picture before you answer. If you have no photographs, it asks whether illustrations made with GPT's image model are fine instead, and only makes them after your yes;
+   - for a city guide, the photographs, in its first message. It makes no picture before you answer. If you have no photographs, it asks whether illustrations made with GPT's image model are fine instead, and only makes them after your yes;
+   - for a company guide, nothing about pictures: it proposes a shape for the cover and each chapter opener, which you can change;
    - for a topic guide, only when it can't find an image tool: which one you have. With Figma, it also asks which team to use when you have Full seats on several.
 
-   It decides for itself whether the copy is a city guide, a company guide or a topic guide, and tells you which and why in its first message, so you can correct it before any picture is made. When it isn't sure, it treats the copy as a company or city guide and asks for photographs.
+   It decides for itself whether the copy is a city guide, a company guide or a topic guide, and tells you which and why in its first message, so you can correct it before any picture is made. When it isn't sure whether the copy is written for one city's people, it treats it as a city guide and asks for photographs; when it isn't sure about a company guide, it asks.
 4. **Get the results.** The agent lays out the pages, renders the PDF, reviews every page and fixes what it finds. It then hands back:
    - the PDF as a numbered version, for example `out/v3/<guide>-v3.pdf`, and what changed since the version before. Every version is kept, and `out/VERSIONS.md` lists them all with their dates. Each PDF is under 10 MB so it can be emailed, with the fonts embedded for print;
    - an image of every page, in the same folder;

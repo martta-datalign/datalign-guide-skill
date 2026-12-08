@@ -23,7 +23,7 @@ These are the 20 theme cards in the Datalign Publications design system. Hex val
 | Sea Glass | `#F2FFF9` | `#C7F2E3` | `#8FD9C4` | `#5BA7A0` | `#2F5D62` | Pale teal: fresh, calm | Wellness, health savings, coastal cities |
 | Watermelon | `#FFE3E3` | `#FF8FA3` | `#FF4D6D` | `#6FD08C` | `#1F7A4C` | Pink and green: playful, summery | Fails the kit: no opener label reaches contrast |
 | Mango Tango | `#FFF1B8` | `#FFC24B` | `#FF8A3D` | `#F2545B` | `#8E1F4A` | Warm orange to berry: sunny, energetic | Young readers, sun-belt cities |
-| Aurora Night | `#0B1033` | `#3B1E8A` | `#2E8BC0` | `#4FF0B4` | `#D6FFE9` | Night blue to mint: modern, cool | Tech employees, innovation subjects |
+| Aurora Night | `#0B1033` | `#3B1E8A` | `#2E8BC0` | `#4FF0B4` | `#D6FFE9` | Night blue to mint: modern, cool | Tech employees, innovation subjects; company guides (its several hues give the shapes range) |
 
 "Reads as" and "Fits" are starting points for recommending a theme (SKILL.md, Process step 2), not rules: judge each guide's own subject, reader and pictures. Electric Dream, Cotton Candy and Watermelon fail the kit's contrast checks (`palette.mjs` prints FAIL), so they are never offered.
 
